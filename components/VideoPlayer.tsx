@@ -429,7 +429,6 @@ export default function VideoPlayer({
   const pct           = dur > 0 ? Math.min(100, (currTime / dur) * 100) : 0;
   const volIcon       = muted || volume === 0 ? FiVolumeX : volume < 0.5 ? FiVolume1 : FiVolume2;
   const VolIcon       = volIcon;
-  const isDrive       = src.includes('drive.google.com');
 
   return (
     <div className="w-full">
@@ -494,10 +493,9 @@ export default function VideoPlayer({
             title={content.title}
             style={{
               position: 'absolute',
-              top: isDrive ? '-52px' : 0,
-              left: 0,
+              inset: 0,
               width: '100%',
-              height: isDrive ? 'calc(100% + 52px + 55px)' : '100%',
+              height: '100%',
               border: 'none',
               opacity: ready ? 1 : 0,
               transition: 'opacity 0.6s',
