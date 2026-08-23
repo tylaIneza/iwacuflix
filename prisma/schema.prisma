@@ -90,3 +90,30 @@ model SiteVisit {
   @@index([path])
   @@map("site_visits")
 }
+
+model Message {
+  id        Int             @id @default(autoincrement()) @db.UnsignedInt
+  name      String          @db.VarChar(150)
+  email     String          @db.VarChar(255)
+  subject   String          @db.VarChar(200)
+  message   String          @db.Text
+  category  MessageCategory @default(general)
+  status    MessageStatus   @default(unread)
+  createdAt DateTime        @default(now()) @db.Timestamp(0)
+  updatedAt DateTime        @updatedAt @db.Timestamp(0)
+
+  @@index([status])
+  @@index([category])
+  @@map("messages")
+}
+
+enum MessageCategory {
+  general
+  copyright
+  business
+}
+
+enum MessageStatus {
+  unread
+  read
+}

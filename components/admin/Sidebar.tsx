@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { FiGrid, FiUpload, FiList, FiLogOut, FiFilm, FiUsers, FiBarChart2, FiTag, FiX } from 'react-icons/fi';
+import { FiGrid, FiUpload, FiList, FiLogOut, FiFilm, FiUsers, FiBarChart2, FiTag, FiMail, FiX } from 'react-icons/fi';
 import { removeToken } from '@/lib/auth';
 
 const links = [
@@ -11,6 +11,7 @@ const links = [
   { href: '/admin/categories',  label: 'Categories',   icon: FiTag },
   { href: '/admin/users',       label: 'Users',        icon: FiUsers },
   { href: '/admin/analytics',   label: 'Analytics',    icon: FiBarChart2 },
+  { href: '/admin/messages',    label: 'Messages',     icon: FiMail },
 ];
 
 interface SidebarProps {

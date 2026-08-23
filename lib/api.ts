@@ -112,3 +112,41 @@ export const adminExportAnalytics = (params?: Record<string, string>) => {
   const qs = params ? '?' + new URLSearchParams(params).toString() : '';
   window.open(`/api/admin/analytics/export${qs}`, '_blank');
 };
+
+// ── Contact ────────────────────────────────────────────────
+export interface ContactPayload {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  category: 'general' | 'copyright' | 'business';
+  website?: string; // honeypot — must stay empty
+}
+
+export const submitContact = (data: ContactPayload) =>
+  api.post('/api/contact', data).then((r) => r.data);
+
+// ── Admin: Messages ──────────────────────────────────────────
+export interface ContactMessage {
+  _id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  category: 'general' | 'copyright' | 'business';
+  status: 'unread' | 'read';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const adminFetchMessages = (params?: Record<string, string>) =>
+  api.get('/api/admin/messages', { params }).then((r) => r.data);
+
+export const adminFetchMessageById = (id: string) =>
+  api.get(`/api/admin/messages/${id}`).then((r) => r.data);
+
+export const adminSetMessageStatus = (id: string, status: 'read' | 'unread') =>
+  api.put(`/api/admin/messages/${id}/status`, { status }).then((r) => r.data);
+
+export const adminDeleteMessage = (id: string) =>
+  api.delete(`/api/admin/messages/${id}`).then((r) => r.data);
