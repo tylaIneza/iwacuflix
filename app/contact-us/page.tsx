@@ -28,7 +28,7 @@ const INFO_CARDS = [
     text: (
       <>
         Rights holders can select &ldquo;Copyright / DMCA&rdquo; below, or read our{' '}
-        <a href="/dmca" className="text-[#E50914] hover:underline">DMCA Policy</a> for the full notice
+        <a href="/dmca" className="text-[#F5AE19] hover:underline">DMCA Policy</a> for the full notice
         requirements. Official contact: <Placeholder>[DMCA/COPYRIGHT EMAIL]</Placeholder>.
       </>
     ),
@@ -47,7 +47,7 @@ const INFO_CARDS = [
 
 export default function ContactUsPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#080A0E]">
       <Navbar />
 
       <div className="pt-28 pb-20 px-4 md:px-10">
@@ -67,8 +67,8 @@ export default function ContactUsPage() {
             <div className="space-y-4">
               {INFO_CARDS.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="glass rounded-xl p-5">
-                  <div className="w-9 h-9 rounded-lg bg-[#E50914]/15 flex items-center justify-center mb-3">
-                    <Icon className="text-[#E50914]" size={16} />
+                  <div className="w-9 h-9 rounded-lg bg-[#F5AE19]/15 flex items-center justify-center mb-3">
+                    <Icon className="text-[#F5AE19]" size={16} />
                   </div>
                   <h2 className="text-white text-sm font-bold mb-1.5">{title}</h2>
                   <p className="text-gray-500 text-xs leading-relaxed">{text}</p>

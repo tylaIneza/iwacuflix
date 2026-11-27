@@ -12,7 +12,7 @@ interface Props {
 // spacing, and typography stay consistent without duplicating markup 3x.
 export default function LegalLayout({ title, lastUpdated, intro, children }: Props) {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#080A0E]">
       <Navbar />
 
       <div className="pt-28 pb-20 px-4 md:px-10">

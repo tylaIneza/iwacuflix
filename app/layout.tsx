@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
 
@@ -8,10 +8,10 @@ const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Iwacuflix — Stream Movies & Series',
+    default: 'Iwacuflix — Discover African Stories',
     template: '%s | Iwacuflix',
   },
-  description: 'Watch the best movies and series on Iwacuflix, completely free.',
+  description: 'Discover African stories and enjoy entertainment beyond borders. Watch movies and series free on Iwacuflix.',
   icons: {
     icon: '/icon.svg',
     shortcut: '/icon.svg',
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     siteName: 'Iwacuflix',
     type: 'website',
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#080A0E',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -36,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         )}
       </head>
-      <body className="bg-[#141414] text-white min-h-screen">
+      <body className="bg-[#080A0E] text-white min-h-screen">
         {children}
       </body>
     </html>

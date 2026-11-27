@@ -3,37 +3,69 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Content } from './ContentCard';
 import { isInWatchlist, toggleWatchlist } from '@/lib/watchlist';
-import { FiPlay, FiPlus, FiCheck, FiChevronLeft, FiChevronRight, FiInfo } from 'react-icons/fi';
+import { FiPlay, FiPlus, FiCheck, FiChevronLeft, FiChevronRight, FiInfo, FiPause } from 'react-icons/fi';
 
+const ROTATE_MS = 8000;
+
+const HEADLINE = 'Stories Beyond Borders';
+const INTRO =
+  'Discover unforgettable African stories, powerful performances, and global entertainment — all in one place.';
+
+/**
+ * Cinematic hero. `items` are real published titles chosen by the page;
+ * with none, it renders a designed brand state (no fake movies).
+ */
 export default function HeroBanner({ items }: { items: Content[] }) {
-  const featured  = items.slice(0, 6);
-  const [idx,     setIdx]     = useState(0);
-  const [inList,  setInList]  = useState(false);
-  const [fading,  setFading]  = useState(false);
-  const [paused,  setPaused]  = useState(false);
+  const featured = items.slice(0, 5);
+  const count    = featured.length;
 
-  const go = useCallback((next: number) => {
-    setFading(true);
-    setTimeout(() => { setIdx(next); setFading(false); }, 500);
+  const [idx,      setIdx]      = useState(0);
+  const [mounted,  setMounted]  = useState<Set<number>>(() => new Set([0]));
+  const [hovering, setHovering] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [reduced,  setReduced]  = useState(false);
+  const [inList,   setInList]   = useState(false);
+  const [broken,   setBroken]   = useState<Set<number>>(() => new Set());
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const prev = () => go((idx - 1 + featured.length) % featured.length);
-  const next = () => go((idx + 1) % featured.length);
+  const go = useCallback((next: number) => {
+    if (!count) return;
+    const n = (next + count) % count;
+    setIdx(n);
+    // Mount the shown slide and pre-mount the following one so cross-fades never flash.
+    setMounted((m) => new Set(m).add(n).add((n + 1) % count));
+  }, [count]);
 
+  useEffect(() => { if (count > 1) setMounted((m) => new Set(m).add(1)); }, [count]);
+
+  const autoplay = count > 1 && !hovering && !userPaused && !reduced;
   useEffect(() => {
-    if (paused || featured.length <= 1) return;
-    const t = setInterval(() => go((idx + 1) % featured.length), 9000);
-    return () => clearInterval(t);
-  }, [idx, paused, featured.length, go]);
+    if (!autoplay) return;
+    const t = setTimeout(() => {
+      if (document.visibilityState === 'visible') go(idx + 1);
+    }, ROTATE_MS);
+    return () => clearTimeout(t);
+  }, [autoplay, idx, go]);
 
-  useEffect(() => {
-    if (featured[idx]) setInList(isInWatchlist(featured[idx]._id));
-  }, [idx, featured]);
-
-  if (!featured.length) return null;
   const item = featured[idx];
 
+  useEffect(() => {
+    if (!item) return;
+    setInList(isInWatchlist(item._id));
+    const sync = () => setInList(isInWatchlist(item._id));
+    window.addEventListener('watchlist-change', sync);
+    return () => window.removeEventListener('watchlist-change', sync);
+  }, [item]);
+
   const handleList = () => {
+    if (!item) return;
     const added = toggleWatchlist({
       id: item._id, title: item.title, thumbnail: item.thumbnail,
       type: item.type, category: item.category,
@@ -42,106 +74,150 @@ export default function HeroBanner({ items }: { items: Content[] }) {
     window.dispatchEvent(new Event('watchlist-change'));
   };
 
-  const isNew = new Date(item.createdAt).getTime() > Date.now() - 7 * 86400000;
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (count < 2) return;
+    if (e.key === 'ArrowRight') go(idx + 1);
+    if (e.key === 'ArrowLeft')  go(idx - 1);
+  };
 
   return (
-    <div
-      className="relative h-[85vh] sm:h-screen min-h-[520px] max-h-[900px] overflow-hidden noise select-none"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+    <section
+      aria-roledescription={count > 1 ? 'carousel' : undefined}
+      aria-label="Featured on Iwacuflix"
+      className="relative isolate min-h-[clamp(600px,86svh,940px)] w-full overflow-hidden bg-[#080A0E] select-none"
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+      onFocusCapture={() => setHovering(true)}
+      onBlurCapture={() => setHovering(false)}
+      onKeyDown={onKeyDown}
     >
-      {/* BG image */}
-      <div className={`absolute inset-0 transition-opacity duration-700 ${fading ? 'opacity-0' : 'opacity-100'}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={item.thumbnail} alt={item.title} className="w-full h-full object-cover scale-105 transition-transform duration-[10s] hover:scale-100" />
-        {/* Cinematic gradient layers */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/20 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/60 via-transparent to-transparent" />
-      </div>
-
-      {/* Content */}
-      <div className={`relative z-10 flex flex-col justify-end h-full pb-32 sm:pb-28 md:pb-36 px-5 sm:px-6 md:px-16 max-w-3xl transition-all duration-500 ${fading ? 'opacity-0 translate-y-6' : 'opacity-100 translate-y-0'}`}>
-        {/* Badges */}
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
-          {isNew && (
-            <span className="text-[10px] font-black uppercase tracking-widest bg-[#E50914] text-white px-2.5 py-0.5 rounded-sm glow-pulse">
-              New
-            </span>
-          )}
-          <span className="text-[10px] uppercase tracking-[0.2em] text-[#E50914] font-bold border border-[#E50914]/50 px-2.5 py-0.5 rounded-sm">
-            {item.type === 'series' ? 'Series' : 'Film'}
-          </span>
-          <span className="text-gray-400 text-xs">{item.category}</span>
-          {item.type === 'series' && item.season && item.episode && (
-            <span className="text-gray-500 text-xs">· S{item.season} E{item.episode}</span>
-          )}
-        </div>
-
-        {/* Title */}
-        <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black text-white leading-none mb-3 sm:mb-4 drop-shadow-2xl gradient-text">
-          {item.title}
-        </h1>
-
-        {/* Description */}
-        <p className="text-gray-300 text-sm md:text-base max-w-xl mb-5 sm:mb-7 line-clamp-2 sm:line-clamp-3 leading-relaxed">
-          {item.description}
-        </p>
-
-        {/* Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <Link
-            href={`/watch/${item._id}`}
-            className="flex items-center gap-2 sm:gap-2.5 bg-white text-black font-black px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl hover:bg-gray-100 transition-all text-sm shadow-2xl hover:scale-105 active:scale-95"
-          >
-            <FiPlay fill="black" size={16} /> Play Now
-          </Link>
-          <button
-            onClick={handleList}
-            className="flex items-center gap-2 glass text-white font-semibold px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl hover:bg-white/15 transition-all text-sm"
-          >
-            {inList ? <FiCheck size={16} className="text-green-400" /> : <FiPlus size={16} />}
-            {inList ? 'In My List' : 'My List'}
-          </button>
-          <Link
-            href={`/watch/${item._id}`}
-            className="hidden sm:flex items-center gap-2 glass text-white font-semibold px-5 py-3.5 rounded-xl hover:bg-white/15 transition-all text-sm"
-          >
-            <FiInfo size={16} /> More Info
-          </Link>
-        </div>
-      </div>
-
-      {/* Prev / Next arrows */}
-      {featured.length > 1 && (
-        <>
-          <button onClick={prev} className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 glass w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all opacity-50 hover:opacity-100 active:scale-90">
-            <FiChevronLeft size={18} />
-          </button>
-          <button onClick={next} className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 glass w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all opacity-50 hover:opacity-100 active:scale-90">
-            <FiChevronRight size={18} />
-          </button>
-        </>
-      )}
-
-      {/* Progress dots */}
-      {featured.length > 1 && (
-        <div className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-          {featured.map((_, i) => (
-            <button
-              key={i} onClick={() => go(i)}
-              className={`rounded-full transition-all duration-300 ${
-                i === idx ? 'bg-[#E50914] w-5 h-1.5' : 'bg-white/30 w-1.5 h-1.5 hover:bg-white/60'
-              }`}
+      {/* ── Artwork ─────────────────────────────── */}
+      {count > 0 ? (
+        featured.map((f, i) =>
+          mounted.has(i) && !broken.has(i) ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={f._id}
+              src={f.thumbnail}
+              alt=""
+              aria-hidden="true"
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              onError={() => setBroken((b) => new Set(b).add(i))}
+              className={`hero-slide absolute inset-0 -z-10 w-full h-full object-cover object-[70%_center] ${i === idx ? 'opacity-100' : 'opacity-0'}`}
             />
-          ))}
-        </div>
+          ) : null
+        )
+      ) : null}
+
+      {/* Fallback backdrop (no content or broken artwork) */}
+      {(count === 0 || broken.has(idx)) && (
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_70%_at_75%_35%,rgba(245,174,25,0.18),transparent_60%),radial-gradient(ellipse_60%_60%_at_20%_80%,rgba(217,154,19,0.08),transparent_60%),linear-gradient(180deg,#11151C,#080A0E)]" />
       )}
 
-      {/* Slide counter */}
-      <div className="absolute bottom-8 sm:bottom-10 right-5 sm:right-8 z-20 text-gray-500 text-xs tabular-nums">
-        {String(idx + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}
+      {/* Readability overlays */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#080A0E] via-[#080A0E]/80 md:via-[#080A0E]/55 to-[#080A0E]/10" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#080A0E] via-[#080A0E]/20 to-[#080A0E]/40" />
+
+      {/* ── Copy ─────────────────────────────────── */}
+      <div className="relative min-h-[clamp(600px,86svh,940px)] max-w-[1600px] mx-auto px-4 md:px-8 xl:px-12 flex flex-col justify-end pb-24 md:pb-28 pt-28">
+        <div className="max-w-2xl">
+          <h1 className="font-bebas text-white text-[3.1rem] leading-[0.92] sm:text-7xl lg:text-[5.75rem]" style={{ letterSpacing: '0.03em' }}>
+            {HEADLINE}
+          </h1>
+          <p className="mt-4 text-[#D5D8DE] text-[0.95rem] md:text-lg leading-relaxed max-w-xl">{INTRO}</p>
+
+          {item ? (
+            <div key={item._id} className="mt-7 md:mt-9 pl-4 border-l-2 border-[#F5AE19] fade-up" aria-live={autoplay ? 'off' : 'polite'}>
+              <p className="eyebrow">
+                Featured {item.type === 'series' ? 'series' : 'movie'}
+                <span className="text-[#A8ADB7] tracking-[0.15em]"> · {item.category}</span>
+              </p>
+              <h2 className="mt-2 text-white text-2xl md:text-[2rem] font-extrabold leading-tight line-clamp-2">{item.title}</h2>
+              <p className="mt-2 text-[#A8ADB7] text-sm leading-relaxed line-clamp-2 max-w-xl">{item.description}</p>
+            </div>
+          ) : (
+            <p className="mt-7 pl-4 border-l-2 border-[#F5AE19] text-[#A8ADB7] text-sm max-w-md">
+              Our catalog is being prepared. New films and series will appear here as soon as they are published.
+            </p>
+          )}
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            {item ? (
+              <>
+                <Link href={`/watch/${item._id}`} className="btn-gold">
+                  <FiPlay size={17} fill="currentColor" aria-hidden="true" /> Watch Free
+                </Link>
+                <Link href={`/watch/${item._id}#details`} className="btn-ghost">
+                  <FiInfo size={17} aria-hidden="true" /> More Details
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleList}
+                  className="btn-ghost !px-0 w-12"
+                  aria-label={inList ? `Remove ${item.title} from My List` : `Add ${item.title} to My List`}
+                  title={inList ? 'In My List' : 'Add to My List'}
+                >
+                  {inList ? <FiCheck size={18} className="text-[#F5AE19]" /> : <FiPlus size={18} />}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/about-us" className="btn-gold">Discover Iwacuflix</Link>
+                <Link href="/#creators" className="btn-ghost">Become a Creator</Link>
+              </>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* ── Carousel controls ───────────────────── */}
+      {count > 1 && (
+        <div className="absolute bottom-7 md:bottom-9 inset-x-0">
+          <div className="max-w-[1600px] mx-auto px-4 md:px-8 xl:px-12 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2" role="group" aria-label="Choose featured title">
+              {featured.map((f, i) => (
+                <button
+                  key={f._id}
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-label={`Show ${f.title} (${i + 1} of ${count})`}
+                  aria-current={i === idx ? 'true' : undefined}
+                  className="py-3 group/dot"
+                >
+                  <span className={`block h-[3px] rounded-full transition-all duration-500 ${
+                    i === idx ? 'w-10 bg-[#F5AE19]' : 'w-5 bg-white/30 group-hover/dot:bg-white/60'
+                  }`} />
+                </button>
+              ))}
+              {!reduced && (
+                <button
+                  type="button"
+                  onClick={() => setUserPaused((p) => !p)}
+                  className="ml-2 w-8 h-8 flex items-center justify-center rounded-full text-[#A8ADB7] hover:text-white"
+                  aria-label={userPaused ? 'Resume slideshow' : 'Pause slideshow'}
+                >
+                  {userPaused ? <FiPlay size={13} /> : <FiPause size={13} />}
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:block text-[#A8ADB7] text-xs tabular-nums mr-2">
+                {String(idx + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+              </span>
+              <button type="button" onClick={() => go(idx - 1)} aria-label="Previous featured title"
+                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-white/20 bg-black/30 backdrop-blur text-white flex items-center justify-center hover:border-[#F5AE19] hover:text-[#F5AE19] transition-colors">
+                <FiChevronLeft size={20} />
+              </button>
+              <button type="button" onClick={() => go(idx + 1)} aria-label="Next featured title"
+                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-white/20 bg-black/30 backdrop-blur text-white flex items-center justify-center hover:border-[#F5AE19] hover:text-[#F5AE19] transition-colors">
+                <FiChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

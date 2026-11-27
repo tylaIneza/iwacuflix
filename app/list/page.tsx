@@ -35,7 +35,7 @@ export default function MyListPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#080A0E]">
       <Navbar />
 
       <div className="pt-28 pb-28 md:pb-20 px-4 md:px-10 max-w-6xl mx-auto">
@@ -43,7 +43,7 @@ export default function MyListPage() {
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-white text-3xl font-black flex items-center gap-3">
-              <FiBookmark className="text-[#E50914]" /> My List
+              <FiBookmark className="text-[#F5AE19]" /> My List
             </h1>
             <p className="text-gray-500 text-sm mt-1">{list.length} saved title{list.length !== 1 ? 's' : ''}</p>
           </div>
@@ -60,7 +60,7 @@ export default function MyListPage() {
             <p className="text-8xl mb-6">🔖</p>
             <h2 className="text-white text-xl font-bold mb-2">Your list is empty</h2>
             <p className="text-gray-500 text-sm mb-6">Add movies and series by clicking the + button on any title.</p>
-            <Link href="/" className="inline-flex items-center gap-2 bg-[#E50914] hover:bg-[#c40812] text-white font-semibold px-6 py-3 rounded-lg transition-colors text-sm">
+            <Link href="/" className="inline-flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] text-black font-semibold px-6 py-3 rounded-lg transition-colors text-sm">
               Browse Content
             </Link>
           </div>
@@ -71,7 +71,7 @@ export default function MyListPage() {
           {items.map(({ entry, content }) => (
             <div key={entry.id} className="group relative fade-up">
               {/* Thumbnail */}
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#1a1a1a]">
+              <div className="relative aspect-video rounded-xl overflow-hidden bg-[#191D25]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={content!.thumbnail} alt={content!.title}
@@ -109,7 +109,7 @@ export default function MyListPage() {
                   </button>
                 </div>
 
-                <span className="absolute top-2 left-2 text-[9px] font-black uppercase bg-[#E50914] text-white px-1.5 py-0.5 rounded-sm">
+                <span className="absolute top-2 left-2 text-[9px] font-black uppercase bg-[#F5AE19] text-black px-1.5 py-0.5 rounded-sm">
                   {content!.type}
                 </span>
               </div>

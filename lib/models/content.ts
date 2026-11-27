@@ -7,7 +7,7 @@ function toApi(row: Record<string, unknown> | null) {
 }
 
 export const Content = {
-  async findAll(filter: { isPublished?: boolean; type?: string; category?: string; search?: string } = {}) {
+  async findAll(filter: { isPublished?: boolean; type?: string; category?: string; search?: string; limit?: number } = {}) {
     const where: Record<string, unknown> = {};
     if (filter.isPublished !== undefined) where.isPublished = filter.isPublished;
     if (filter.type)     where.type     = filter.type;
@@ -19,7 +19,9 @@ export const Content = {
         { category:    { contains: filter.search } },
       ];
     }
-    const rows = await prisma.content.findMany({ where, orderBy: { createdAt: 'desc' } });
+    // Optional cap — omitted means "all rows" (original behaviour).
+    const take = filter.limit && filter.limit > 0 ? Math.min(filter.limit, 200) : undefined;
+    const rows = await prisma.content.findMany({ where, orderBy: { createdAt: 'desc' }, ...(take && { take }) });
     return rows.map(toApi);
   },
 

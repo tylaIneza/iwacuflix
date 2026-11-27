@@ -1,12 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Dark background, slightly rounded like Netflix app icon -->
-  <rect width="32" height="32" rx="6" fill="#141414"/>
-
-  <!-- Netflix-style bold "I" — top serif, stem, bottom serif -->
-  <!-- Top serif -->
-  <rect x="6"  y="4"  width="20" height="5" rx="1" fill="#E50914"/>
-  <!-- Stem -->
-  <rect x="11" y="9"  width="10" height="14" fill="#E50914"/>
-  <!-- Bottom serif -->
-  <rect x="6"  y="23" width="20" height="5" rx="1" fill="#E50914"/>
+  <rect width="32" height="32" rx="7" fill="#080A0E"/>
+  <!-- Gold "I" monogram with a play notch -->
+  <rect x="7" y="5" width="18" height="4" rx="1" fill="#F5AE19"/>
+  <rect x="12" y="9" width="8" height="14" fill="#F5AE19"/>
+  <rect x="7" y="23" width="18" height="4" rx="1" fill="#F5AE19"/>
+  <path d="M14.5 12.5 L18.5 16 L14.5 19.5 Z" fill="#080A0E"/>
 </svg>

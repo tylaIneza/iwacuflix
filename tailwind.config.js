@@ -7,7 +7,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: { red: '#E50914', dark: '#0a0a0a', card: '#141414', elevated: '#1c1c1c', border: '#2a2a2a' },
+        brand: { red: '#E50914', dark: '#080A0E', surface: '#11151C', card: '#191D25', elevated: '#191D25', border: '#262B35', gold: '#F5AE19', gold2: '#D99A13', muted: '#A8ADB7' },
       },
       animation: {
         'fade-up':    'fadeInUp 0.45s ease both',

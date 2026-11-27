@@ -28,9 +28,9 @@ interface Props {
 function getPlatform(url: string) {
   if (/youtu/i.test(url))              return { name: 'YouTube',     color: '#FF0000' };
   if (/vimeo/i.test(url))              return { name: 'Vimeo',       color: '#1AB7EA' };
-  if (/drive\.google/i.test(url))      return { name: 'Iwacuflix',   color: '#E50914' };
+  if (/drive\.google/i.test(url))      return { name: 'Iwacuflix',   color: '#F5AE19' };
   if (/dailymotion/i.test(url))        return { name: 'Dailymotion', color: '#0066DC' };
-  return                                { name: 'Iwacuflix',          color: '#E50914' };
+  return                                { name: 'Iwacuflix',          color: '#F5AE19' };
 }
 
 // ── URL resolver ───────────────────────────────────────────
@@ -52,7 +52,7 @@ function resolveUrl(raw: string, startTime = 0): Resolved {
   const vimeoId = !url.includes('player.vimeo.com') && url.match(/vimeo\.com\/(\d+)/)?.[1];
   if (vimeoId) {
     const t = startTime > 0 ? `#t=${Math.floor(startTime)}s` : '';
-    return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoId}?autoplay=1&color=E50914${t}` };
+    return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoId}?autoplay=1&color=F5AE19${t}` };
   }
   if (url.includes('player.vimeo.com')) return { kind: 'iframe', src: url };
 
@@ -479,8 +479,8 @@ export default function VideoPlayer({
             <p className="text-gray-200 text-sm font-semibold">Video couldn&apos;t load</p>
             <p className="text-gray-500 text-xs max-w-xs leading-relaxed">
               This source blocks embedding. Try opening the video directly in your browser,
-              then copy the <code className="text-[#E50914]">.mp4</code> or{' '}
-              <code className="text-[#E50914]">m3u8</code> URL and paste it here.
+              then copy the <code className="text-[#F5AE19]">.mp4</code> or{' '}
+              <code className="text-[#F5AE19]">m3u8</code> URL and paste it here.
             </p>
           </div>
         )}
@@ -606,7 +606,7 @@ export default function VideoPlayer({
             {/* Speed menu popup */}
             {showSpeed && (
               <div
-                className="absolute bottom-20 right-3 sm:right-5 z-50 bg-[#1a1a1a] border border-white/10 rounded-xl overflow-hidden shadow-2xl"
+                className="absolute bottom-20 right-3 sm:right-5 z-50 bg-[#191D25] border border-white/10 rounded-xl overflow-hidden shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 {SPEEDS.map(s => (
@@ -615,12 +615,12 @@ export default function VideoPlayer({
                     onClick={() => setPlaybackSpeed(s)}
                     className={`flex items-center justify-between gap-6 w-full px-4 py-2.5 text-sm transition-colors ${
                       speed === s
-                        ? 'bg-[#E50914]/20 text-[#E50914] font-bold'
+                        ? 'bg-[#F5AE19]/20 text-[#F5AE19] font-bold'
                         : 'text-gray-300 hover:bg-white/8 hover:text-white'
                     }`}
                   >
                     <span>{s === 1 ? 'Normal' : `${s}×`}</span>
-                    {speed === s && <span className="w-1.5 h-1.5 rounded-full bg-[#E50914]" />}
+                    {speed === s && <span className="w-1.5 h-1.5 rounded-full bg-[#F5AE19]" />}
                   </button>
                 ))}
               </div>
@@ -670,7 +670,7 @@ export default function VideoPlayer({
                         {/* Progress */}
                         <div
                           className="absolute top-0 left-0 h-full rounded-full"
-                          style={{ width: `${pct}%`, background: '#E50914' }}
+                          style={{ width: `${pct}%`, background: '#F5AE19' }}
                         />
                       </div>
                       {/* Thumb */}
@@ -732,7 +732,7 @@ export default function VideoPlayer({
                         value={muted ? 0 : volume}
                         onChange={handleVolumeChange}
                         className="volume-slider w-full h-1 cursor-pointer accent-white"
-                        style={{ accentColor: '#E50914' }}
+                        style={{ accentColor: '#F5AE19' }}
                       />
                     </div>
                   </div>

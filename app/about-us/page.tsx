@@ -34,7 +34,7 @@ const REASONS = [
 
 export default function AboutUsPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#080A0E]">
       <Navbar />
 
       {/* Hero */}
@@ -44,7 +44,7 @@ export default function AboutUsPage() {
           style={{ background: 'radial-gradient(60% 50% at 50% 0%, rgba(229,9,20,0.14), transparent 70%)' }}
         />
         <div className="max-w-3xl mx-auto text-center fade-up">
-          <p className="font-bebas text-lg text-[#E50914] tracking-[0.2em] mb-3">ABOUT US</p>
+          <p className="font-bebas text-lg text-[#F5AE19] tracking-[0.2em] mb-3">ABOUT US</p>
           <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">
             Movies &amp; series, made simple to reach.
           </h1>
@@ -73,7 +73,7 @@ export default function AboutUsPage() {
             We are committed to operating responsibly — that means respecting the intellectual property
             rights of content owners, being transparent about how the site works, and providing a clear,
             accessible way to reach us with questions or copyright concerns. See our{' '}
-            <Link href="/dmca" className="text-[#E50914] hover:underline">DMCA / Copyright Policy</Link>{' '}
+            <Link href="/dmca" className="text-[#F5AE19] hover:underline">DMCA / Copyright Policy</Link>{' '}
             for details.
           </p>
         </div>
@@ -83,8 +83,8 @@ export default function AboutUsPage() {
       <section className="px-4 md:px-10 py-10">
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-5">
           <div className="glass rounded-2xl p-6 md:p-8 fade-up">
-            <div className="w-11 h-11 rounded-xl bg-[#E50914]/15 flex items-center justify-center mb-4">
-              <FiTarget className="text-[#E50914]" size={20} />
+            <div className="w-11 h-11 rounded-xl bg-[#F5AE19]/15 flex items-center justify-center mb-4">
+              <FiTarget className="text-[#F5AE19]" size={20} />
             </div>
             <h2 className="text-white text-lg font-bold mb-2">Our Mission</h2>
             <p className="text-gray-400 text-sm leading-relaxed">
@@ -93,8 +93,8 @@ export default function AboutUsPage() {
             </p>
           </div>
           <div className="glass rounded-2xl p-6 md:p-8 fade-up">
-            <div className="w-11 h-11 rounded-xl bg-[#E50914]/15 flex items-center justify-center mb-4">
-              <FiEye className="text-[#E50914]" size={20} />
+            <div className="w-11 h-11 rounded-xl bg-[#F5AE19]/15 flex items-center justify-center mb-4">
+              <FiEye className="text-[#F5AE19]" size={20} />
             </div>
             <h2 className="text-white text-lg font-bold mb-2">Our Vision</h2>
             <p className="text-gray-400 text-sm leading-relaxed">
@@ -112,7 +112,7 @@ export default function AboutUsPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {VALUES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="glass rounded-xl p-5 fade-up">
-                <Icon className="text-[#E50914] mb-3" size={20} />
+                <Icon className="text-[#F5AE19] mb-3" size={20} />
                 <h3 className="text-white text-sm font-bold mb-1.5">{title}</h3>
                 <p className="text-gray-500 text-xs leading-relaxed">{text}</p>
               </div>
@@ -128,8 +128,8 @@ export default function AboutUsPage() {
           <div className="grid sm:grid-cols-2 gap-4">
             {REASONS.map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex gap-4 glass rounded-xl p-5 fade-up">
-                <div className="w-10 h-10 rounded-lg bg-[#E50914]/15 flex items-center justify-center flex-shrink-0">
-                  <Icon className="text-[#E50914]" size={17} />
+                <div className="w-10 h-10 rounded-lg bg-[#F5AE19]/15 flex items-center justify-center flex-shrink-0">
+                  <Icon className="text-[#F5AE19]" size={17} />
                 </div>
                 <div>
                   <h3 className="text-white text-sm font-bold mb-1">{title}</h3>
@@ -151,7 +151,7 @@ export default function AboutUsPage() {
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <Link
               href="/contact-us"
-              className="inline-flex items-center gap-2 bg-[#E50914] hover:bg-[#c40812] text-white font-semibold px-6 py-3 rounded-lg transition-colors text-sm"
+              className="inline-flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] text-black font-semibold px-6 py-3 rounded-lg transition-colors text-sm"
             >
               Contact Us <FiArrowRight size={15} />
             </Link>

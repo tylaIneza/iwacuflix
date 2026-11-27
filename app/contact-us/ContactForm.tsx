@@ -35,7 +35,7 @@ function validate(form: FormState) {
   return errors;
 }
 
-const inputCls = 'w-full bg-[#111] border border-[#2a2a2a] text-white rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#E50914] transition-colors placeholder-gray-600';
+const inputCls = 'w-full bg-[#11151C] border border-white/10 text-white rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#F5AE19] transition-colors placeholder-gray-600';
 const errCls   = 'border-red-500/60 focus:border-red-500';
 
 export default function ContactForm() {
@@ -111,7 +111,7 @@ export default function ContactForm() {
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="name" className="text-gray-400 text-xs uppercase tracking-wide block mb-1.5">
-            Full Name<span className="text-[#E50914] ml-0.5">*</span>
+            Full Name<span className="text-[#F5AE19] ml-0.5">*</span>
           </label>
           <input
             id="name" type="text" value={form.name} onChange={(e) => set('name', e.target.value)}
@@ -124,7 +124,7 @@ export default function ContactForm() {
 
         <div>
           <label htmlFor="email" className="text-gray-400 text-xs uppercase tracking-wide block mb-1.5">
-            Email Address<span className="text-[#E50914] ml-0.5">*</span>
+            Email Address<span className="text-[#F5AE19] ml-0.5">*</span>
           </label>
           <input
             id="email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)}
@@ -153,7 +153,7 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="subject" className="text-gray-400 text-xs uppercase tracking-wide block mb-1.5">
-          Subject<span className="text-[#E50914] ml-0.5">*</span>
+          Subject<span className="text-[#F5AE19] ml-0.5">*</span>
         </label>
         <input
           id="subject" type="text" value={form.subject} onChange={(e) => set('subject', e.target.value)}
@@ -166,7 +166,7 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="message" className="text-gray-400 text-xs uppercase tracking-wide block mb-1.5">
-          Message<span className="text-[#E50914] ml-0.5">*</span>
+          Message<span className="text-[#F5AE19] ml-0.5">*</span>
         </label>
         <textarea
           id="message" value={form.message} onChange={(e) => set('message', e.target.value)}
@@ -184,7 +184,7 @@ export default function ContactForm() {
 
       <button
         type="submit" disabled={submitting}
-        className="flex items-center gap-2 bg-[#E50914] hover:bg-[#c40812] text-white font-semibold px-6 py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] text-black font-semibold px-6 py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {submitting ? <><FiLoader className="animate-spin" size={15} /> Sending…</> : <><FiSend size={15} /> Send Message</>}
       </button>
