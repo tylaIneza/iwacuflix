@@ -5,9 +5,9 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts';
 
-const GRID   = '#2a2a2a';
+const GRID   = '#262B35';
 const TICK   = '#6b7280';
-const COLORS = ['#E50914', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b'];
+const COLORS = ['#F5AE19', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b'];
 
 interface DailyPoint { date: string; watchTimeMinutes: number; views: number; completionRate: number }
 interface BarItem    { title?: string; email?: string; watchTimeMinutes: number; views?: number; videos?: number }
@@ -15,7 +15,7 @@ interface PieItem    { name: string; value: number }
 
 function tip(color: string) {
   return {
-    contentStyle: { background: '#1a1a1a', border: `1px solid ${GRID}`, borderRadius: 8, color: '#e5e5e5', fontSize: 12 },
+    contentStyle: { background: '#151922', border: `1px solid ${GRID}`, borderRadius: 8, color: '#e5e5e5', fontSize: 12 },
     labelStyle:   { color: '#9ca3af' },
     itemStyle:    { color },
   };
@@ -27,15 +27,15 @@ export function WatchTimeLine({ data }: { data: DailyPoint[] }) {
       <AreaChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
         <defs>
           <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%"  stopColor="#E50914" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="#E50914" stopOpacity={0} />
+            <stop offset="5%"  stopColor="#F5AE19" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="#F5AE19" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
         <XAxis dataKey="date"             tick={{ fill: TICK, fontSize: 11 }} tickFormatter={d => d.slice(5)} />
         <YAxis tick={{ fill: TICK, fontSize: 11 }} />
-        <Tooltip {...tip('#E50914')} formatter={(v) => [`${v} min`, 'Watch Time']} />
-        <Area type="monotone" dataKey="watchTimeMinutes" stroke="#E50914" fill="url(#wt)" strokeWidth={2} dot={false} />
+        <Tooltip {...tip('#F5AE19')} formatter={(v) => [`${v} min`, 'Watch Time']} />
+        <Area type="monotone" dataKey="watchTimeMinutes" stroke="#F5AE19" fill="url(#wt)" strokeWidth={2} dot={false} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -63,8 +63,8 @@ export function TopVideosBar({ data }: { data: BarItem[] }) {
         <XAxis type="number" tick={{ fill: TICK, fontSize: 11 }} />
         <YAxis type="category" dataKey="title" tick={{ fill: TICK, fontSize: 11 }} width={100}
                tickFormatter={v => v.length > 14 ? v.slice(0, 14) + '…' : v} />
-        <Tooltip {...tip('#E50914')} formatter={(v) => [`${v} min`, 'Watch Time']} />
-        <Bar dataKey="watchTimeMinutes" fill="#E50914" radius={[0, 4, 4, 0]} />
+        <Tooltip {...tip('#F5AE19')} formatter={(v) => [`${v} min`, 'Watch Time']} />
+        <Bar dataKey="watchTimeMinutes" fill="#F5AE19" radius={[0, 4, 4, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -95,7 +95,7 @@ export function CompletionPie({ data }: { data: PieItem[] }) {
             <Cell key={i} fill={COLORS[i % COLORS.length]} />
           ))}
         </Pie>
-        <Tooltip contentStyle={{ background: '#1a1a1a', border: `1px solid ${GRID}`, borderRadius: 8, color: '#e5e5e5', fontSize: 12 }} />
+        <Tooltip contentStyle={{ background: '#151922', border: `1px solid ${GRID}`, borderRadius: 8, color: '#e5e5e5', fontSize: 12 }} />
         <Legend iconType="circle" wrapperStyle={{ color: TICK, fontSize: 11 }} />
       </PieChart>
     </ResponsiveContainer>

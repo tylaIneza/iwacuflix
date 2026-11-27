@@ -30,10 +30,10 @@ function StatCard({ label, value, sub, color, bg, Icon }: CardDef) {
     <div className={`border rounded-xl p-5 ${bg}`}>
       <div className="flex items-start justify-between mb-3">
         <Icon size={20} className={color} />
-        <span className="text-gray-600 text-[11px]">{sub}</span>
+        <span className="text-[#5d636e] text-[11px]">{sub}</span>
       </div>
       <p className={`text-2xl font-black ${color}`}>{value}</p>
-      <p className="text-gray-500 text-xs mt-1">{label}</p>
+      <p className="text-[#7d838f] text-xs mt-1">{label}</p>
     </div>
   );
 }
@@ -200,7 +200,7 @@ export default function AnalyticsPage() {
   }, [startDate, endDate]);
 
   const cards: CardDef[] = !stats ? [] : [
-    { label: 'Watch Time Today',     value: formatSeconds(stats.watchTime.today),        sub: 'last 24h',        color: 'text-[#E50914]', bg: 'bg-[#E50914]/10 border-[#E50914]/20',   Icon: FiClock },
+    { label: 'Watch Time Today',     value: formatSeconds(stats.watchTime.today),        sub: 'last 24h',        color: 'text-[#F5AE19]', bg: 'bg-[#F5AE19]/10 border-[#F5AE19]/20',   Icon: FiClock },
     { label: 'Watch Time This Week', value: formatSeconds(stats.watchTime.week),         sub: 'last 7 days',     color: 'text-blue-400',  bg: 'bg-blue-500/10 border-blue-500/20',     Icon: FiClock },
     { label: 'Watch Time This Month',value: formatSeconds(stats.watchTime.month),        sub: 'last 30 days',    color: 'text-purple-400',bg: 'bg-purple-500/10 border-purple-500/20', Icon: FiClock },
     { label: 'All-Time Watch Time',  value: formatSeconds(stats.watchTime.allTime),      sub: 'total',           color: 'text-yellow-400',bg: 'bg-yellow-500/10 border-yellow-500/20', Icon: FiClock },
@@ -216,7 +216,7 @@ export default function AnalyticsPage() {
       <div className="mb-8 flex items-center justify-between flex-wrap gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-white text-2xl font-bold">Video Analytics</h1>
+            <h1 className="section-title text-white text-4xl md:text-5xl">Video Analytics</h1>
             {liveConnected && (
               <span className="flex items-center gap-1.5 text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
@@ -224,11 +224,11 @@ export default function AnalyticsPage() {
               </span>
             )}
           </div>
-          <p className="text-gray-500 text-sm mt-1">Watch time and engagement insights</p>
+          <p className="text-[#7d838f] text-sm mt-1">Watch time and engagement insights</p>
         </div>
         <button
           onClick={() => adminExportAnalytics(exportParams)}
-          className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-[#2a2a2a] text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+          className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/[0.08] text-gray-300 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
         >
           <FiDownload size={14} /> Export CSV
         </button>
@@ -266,48 +266,48 @@ export default function AnalyticsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 mb-4">
-        <div className="flex flex-1 min-w-48 items-center gap-2 bg-white/5 border border-[#2a2a2a] rounded-lg px-3">
-          <FiSearch size={14} className="text-gray-500 flex-shrink-0" />
+        <div className="flex flex-1 min-w-48 items-center gap-2 bg-white/5 border border-white/[0.08] rounded-lg px-3">
+          <FiSearch size={14} className="text-[#7d838f] flex-shrink-0" />
           <input
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch()}
             placeholder="Search user or video…"
-            className="bg-transparent text-sm text-white placeholder-gray-600 outline-none py-2 w-full"
+            className="bg-transparent text-sm text-white placeholder-[#5d636e] outline-none py-2 w-full"
           />
           {searchInput && (
-            <button onClick={() => { setSearchInput(''); setSearch(''); }} className="text-gray-500 hover:text-white">×</button>
+            <button onClick={() => { setSearchInput(''); setSearch(''); }} className="text-[#7d838f] hover:text-white">×</button>
           )}
         </div>
         <input
           type="date" value={startDate} onChange={e => setStartDate(e.target.value)}
-          className="bg-white/5 border border-[#2a2a2a] text-gray-400 text-sm rounded-lg px-3 py-2 outline-none"
+          className="bg-white/5 border border-white/[0.08] text-[#A8ADB7] text-sm rounded-lg px-3 py-2 outline-none"
         />
         <input
           type="date" value={endDate} onChange={e => setEndDate(e.target.value)}
-          className="bg-white/5 border border-[#2a2a2a] text-gray-400 text-sm rounded-lg px-3 py-2 outline-none"
+          className="bg-white/5 border border-white/[0.08] text-[#A8ADB7] text-sm rounded-lg px-3 py-2 outline-none"
         />
         <button
           onClick={handleSearch}
-          className="bg-[#E50914] hover:bg-[#c40812] text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+          className="bg-[#F5AE19] hover:bg-[#D99A13] text-[#080A0E] px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
         >
           Search
         </button>
       </div>
 
       {/* Watch History Table */}
-      <div className="border border-[#2a2a2a] rounded-xl overflow-hidden mb-6">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2a2a2a]">
+      <div className="border border-white/[0.08] rounded-xl overflow-hidden mb-6">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
           <h2 className="text-white font-semibold text-sm flex items-center gap-2">
-            <FiEye size={15} className="text-gray-500" /> Watch History
+            <FiEye size={15} className="text-[#7d838f]" /> Watch History
           </h2>
-          <span className="text-gray-500 text-xs">{total.toLocaleString()} records</span>
+          <span className="text-[#7d838f] text-xs">{total.toLocaleString()} records</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#2a2a2a] text-gray-500 text-xs uppercase tracking-wide bg-white/[0.02]">
+              <tr className="border-b border-white/[0.08] text-[#7d838f] text-xs uppercase tracking-wide bg-white/[0.02]">
                 <th className="text-left px-4 py-3">Session</th>
                 <SortTh label="Video"        field="videoId"          {...{ sortBy, sortDir, onSort: handleSort }} />
                 <SortTh label="Watch Time"   field="watchTimeSeconds" {...{ sortBy, sortDir, onSort: handleSort }} />
@@ -320,7 +320,7 @@ export default function AnalyticsPage() {
             <tbody>
               {tblLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b border-[#1a1a1a]">
+                  <tr key={i} className="border-b border-white/[0.05]">
                     {Array.from({ length: 7 }).map((_, j) => (
                       <td key={j} className="px-4 py-3"><Skeleton className="h-4 w-full" /></td>
                     ))}
@@ -328,7 +328,7 @@ export default function AnalyticsPage() {
                 ))
               ) : history.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center text-gray-600 py-14">
+                  <td colSpan={7} className="text-center text-[#5d636e] py-14">
                     <p className="text-4xl mb-2">📊</p>
                     <p className="text-sm">No watch history yet.</p>
                     <p className="text-xs mt-1 text-gray-700">Watch time is tracked when logged-in users play videos.</p>
@@ -336,9 +336,9 @@ export default function AnalyticsPage() {
                 </tr>
               ) : (
                 history.map(item => (
-                  <tr key={item.id} className="border-b border-[#1a1a1a] hover:bg-white/[0.02] transition-colors">
+                  <tr key={item.id} className="border-b border-white/[0.05] hover:bg-white/[0.02] transition-colors">
                     <td className="px-4 py-3">
-                      <span className="text-gray-500 font-mono text-[11px]" title={item.sessionId}>
+                      <span className="text-[#7d838f] font-mono text-[11px]" title={item.sessionId}>
                         {item.sessionId.slice(0, 8)}…
                       </span>
                     </td>
@@ -347,7 +347,7 @@ export default function AnalyticsPage() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={item.video.thumbnail} alt="" className="w-10 h-6 rounded object-cover bg-gray-800 hidden sm:block flex-shrink-0"
                              onError={e => ((e.target as HTMLImageElement).style.display = 'none')} />
-                        <Link href={`/admin/analytics/video/${item.video.id}`} className="text-white hover:text-[#E50914] transition-colors truncate max-w-[160px]">
+                        <Link href={`/admin/analytics/video/${item.video.id}`} className="text-white hover:text-[#F5AE19] transition-colors truncate max-w-[160px]">
                           {item.video.title}
                         </Link>
                       </div>
@@ -356,18 +356,18 @@ export default function AnalyticsPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#E50914] rounded-full" style={{ width: `${Math.min(100, item.completionRate)}%` }} />
+                          <div className="h-full bg-[#F5AE19] rounded-full" style={{ width: `${Math.min(100, item.completionRate)}%` }} />
                         </div>
-                        <span className="text-gray-400 text-xs">{Math.round(item.completionRate)}%</span>
+                        <span className="text-[#A8ADB7] text-xs">{Math.round(item.completionRate)}%</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
+                    <td className="px-4 py-3 text-[#7d838f] text-xs">
                       {item.lastWatchedAt ? new Date(item.lastWatchedAt).toLocaleDateString() : '—'}
                     </td>
                     <td className="px-4 py-3"><StatusBadge item={item} /></td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       <Link href={`/admin/analytics/video/${item.video.id}`}
-                            className="text-[11px] text-[#E50914] hover:underline">Video</Link>
+                            className="text-[11px] text-[#F5AE19] hover:underline">Video</Link>
                     </td>
                   </tr>
                 ))
@@ -378,11 +378,11 @@ export default function AnalyticsPage() {
 
         {/* Pagination */}
         {pages > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-[#2a2a2a]">
-            <span className="text-gray-500 text-xs">Page {page} of {pages} · {total.toLocaleString()} records</span>
+          <div className="flex items-center justify-between px-5 py-3 border-t border-white/[0.08]">
+            <span className="text-[#7d838f] text-xs">Page {page} of {pages} · {total.toLocaleString()} records</span>
             <div className="flex gap-2">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-30 transition-colors">
+                      className="p-1.5 rounded-lg text-[#A8ADB7] hover:text-white hover:bg-white/5 disabled:opacity-30 transition-colors">
                 <FiChevronLeft size={16} />
               </button>
               {Array.from({ length: Math.min(5, pages) }, (_, i) => {
@@ -391,12 +391,12 @@ export default function AnalyticsPage() {
                 return (
                   <button key={n} onClick={() => setPage(n)}
                     className={`w-7 h-7 rounded-lg text-xs font-semibold transition-colors ${
-                      n === page ? 'bg-[#E50914] text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                      n === page ? 'bg-[#F5AE19] text-[#080A0E]' : 'text-[#A8ADB7] hover:bg-white/5 hover:text-white'
                     }`}>{n}</button>
                 );
               })}
               <button onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page === pages}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-30 transition-colors">
+                      className="p-1.5 rounded-lg text-[#A8ADB7] hover:text-white hover:bg-white/5 disabled:opacity-30 transition-colors">
                 <FiChevronRight size={16} />
               </button>
             </div>
@@ -410,9 +410,9 @@ export default function AnalyticsPage() {
 
 function ChartCard({ title, icon: Icon, children }: { title: string; icon: React.ElementType; children: React.ReactNode }) {
   return (
-    <div className="border border-[#2a2a2a] rounded-xl p-5">
+    <div className="border border-white/[0.08] rounded-xl p-5">
       <div className="flex items-center gap-2 mb-4">
-        <Icon size={16} className="text-[#E50914]" />
+        <Icon size={16} className="text-[#F5AE19]" />
         <h3 className="text-white font-semibold text-sm">{title}</h3>
       </div>
       {children}

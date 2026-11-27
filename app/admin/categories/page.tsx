@@ -70,10 +70,10 @@ export default function CategoriesPage() {
   return (
     <div className="p-6 md:p-10 max-w-2xl">
       <div className="mb-8">
-        <h1 className="text-white text-2xl font-bold flex items-center gap-2">
-          <FiTag className="text-[#E50914]" size={22} /> Categories
+        <h1 className="section-title text-white text-4xl md:text-5xl flex items-center gap-3">
+          <FiTag className="text-[#F5AE19]" size={22} /> Categories
         </h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <p className="text-[#7d838f] text-sm mt-1">
           Create and manage content categories. Changes appear instantly in the upload form.
         </p>
       </div>
@@ -99,12 +99,12 @@ export default function CategoriesPage() {
           onChange={(e) => setNewName(e.target.value)}
           placeholder="New category name… e.g. K-Drama"
           maxLength={100}
-          className="flex-1 bg-[#111] border border-[#2a2a2a] focus:border-[#E50914] text-white rounded-lg px-4 py-2.5 text-sm outline-none placeholder-gray-600 transition-colors"
+          className="flex-1 bg-[#11151C] border border-white/[0.08] focus:border-[#F5AE19] text-white rounded-lg px-4 py-2.5 text-sm outline-none placeholder-[#5d636e] transition-colors"
         />
         <button
           type="submit"
           disabled={adding || !newName.trim()}
-          className="flex items-center gap-2 bg-[#E50914] hover:bg-[#c40812] disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm"
+          className="flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] disabled:opacity-40 disabled:cursor-not-allowed text-[#080A0E] font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm"
         >
           {adding ? <FiLoader size={15} className="animate-spin" /> : <FiPlus size={15} />}
           Add
@@ -113,29 +113,29 @@ export default function CategoriesPage() {
 
       {/* List */}
       {loading ? (
-        <div className="flex items-center gap-2 text-gray-500 text-sm">
+        <div className="flex items-center gap-2 text-[#7d838f] text-sm">
           <FiLoader size={15} className="animate-spin" /> Loading…
         </div>
       ) : categories.length === 0 ? (
-        <p className="text-gray-600 text-sm">No categories yet. Add one above.</p>
+        <p className="text-[#5d636e] text-sm">No categories yet. Add one above.</p>
       ) : (
         <div className="space-y-2">
-          <p className="text-gray-600 text-xs uppercase tracking-wide mb-3">
+          <p className="text-[#5d636e] text-xs uppercase tracking-wide mb-3">
             {categories.length} {categories.length === 1 ? 'category' : 'categories'}
           </p>
           {categories.map((cat) => (
             <div
               key={cat.id}
-              className="flex items-center justify-between bg-[#111] border border-[#1e1e1e] hover:border-[#2a2a2a] rounded-lg px-4 py-3 group transition-colors"
+              className="flex items-center justify-between bg-[#11151C] border border-white/[0.06] hover:border-white/[0.08] rounded-lg px-4 py-3 group transition-colors"
             >
               <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-[#E50914] opacity-60 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[#F5AE19] opacity-60 flex-shrink-0" />
                 <span className="text-white text-sm font-medium">{cat.name}</span>
               </div>
               <button
                 onClick={() => handleDelete(cat)}
                 disabled={deleting === cat.id}
-                className="text-gray-600 hover:text-red-400 disabled:opacity-40 transition-colors p-1 opacity-0 group-hover:opacity-100"
+                className="text-[#5d636e] hover:text-red-400 disabled:opacity-40 transition-colors p-1 opacity-0 group-hover:opacity-100"
                 title={`Delete ${cat.name}`}
               >
                 {deleting === cat.id

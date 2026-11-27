@@ -38,7 +38,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <FiLoader className="animate-spin text-[#E50914]" size={32} />
+        <FiLoader className="animate-spin text-[#F5AE19]" size={32} />
       </div>
     );
   }
@@ -49,32 +49,32 @@ export default function DashboardPage() {
       value: stats?.totalVisitors ?? 0,
       sub: `${stats?.todayVisitors ?? 0} today`,
       icon: FiUsers,
-      color: 'text-blue-400',
-      bg: 'bg-blue-500/10 border-blue-500/20',
+      color: 'text-[#F5AE19]',
+      bg: '',
     },
     {
       label: 'Total Views',
       value: stats?.totalViews ?? 0,
       sub: 'across all content',
       icon: FiTrendingUp,
-      color: 'text-purple-400',
-      bg: 'bg-purple-500/10 border-purple-500/20',
+      color: 'text-[#F5AE19]',
+      bg: '',
     },
     {
       label: 'Published',
       value: stats?.published ?? 0,
       sub: `${stats?.unpublished ?? 0} drafts`,
       icon: FiEye,
-      color: 'text-green-400',
-      bg: 'bg-green-500/10 border-green-500/20',
+      color: 'text-[#F5AE19]',
+      bg: '',
     },
     {
       label: 'Movies',
       value: stats?.movies ?? 0,
       sub: `${stats?.series ?? 0} series`,
       icon: FiFilm,
-      color: 'text-yellow-400',
-      bg: 'bg-yellow-500/10 border-yellow-500/20',
+      color: 'text-[#F5AE19]',
+      bg: '',
     },
   ];
 
@@ -84,14 +84,17 @@ export default function DashboardPage() {
   return (
     <div className="p-6 md:p-10 max-w-6xl">
       {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-white text-2xl font-bold">Dashboard</h1>
-          <p className="text-gray-500 text-sm mt-1">Welcome back, Admin</p>
+          <p className="eyebrow mb-2">Admin Studio</p>
+          <h1 className="section-title text-white text-4xl md:text-5xl">Dashboard</h1>
+          <p className="text-[#A8ADB7] text-sm mt-2">
+            Welcome back · {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
         </div>
         <Link
           href="/admin/upload"
-          className="flex items-center gap-2 bg-[#E50914] hover:bg-[#c40812] text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+          className="flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] text-[#080A0E] px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
         >
           <FiUpload size={15} /> Upload Content
         </Link>
@@ -100,34 +103,37 @@ export default function DashboardPage() {
       {/* Overview cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {overviewCards.map(({ label, value, sub, icon: Icon, color, bg }) => (
-          <div key={label} className={`border rounded-xl p-5 ${bg}`}>
-            <div className="flex items-start justify-between mb-3">
-              <Icon size={20} className={color} />
-              <span className="text-gray-600 text-[11px]">{sub}</span>
+          <div key={label} className={`relative overflow-hidden rounded-2xl p-5 bg-[#11151C] ring-1 ring-white/[0.06] ${bg}`}>
+            <div aria-hidden="true" className="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-[radial-gradient(circle,rgba(245,174,25,0.12),transparent_70%)]" />
+            <div className="relative flex items-start justify-between mb-4">
+              <span className="w-10 h-10 rounded-xl bg-[#F5AE19]/10 ring-1 ring-[#F5AE19]/25 flex items-center justify-center">
+                <Icon size={18} className={color} />
+              </span>
+              <span className="text-[#7d838f] text-[11px] text-right">{sub}</span>
             </div>
-            <p className={`text-3xl font-black ${color}`}>{value.toLocaleString()}</p>
-            <p className="text-gray-500 text-xs mt-1">{label}</p>
+            <p className="relative text-white text-3xl font-black tracking-tight">{value.toLocaleString()}</p>
+            <p className="relative text-[#A8ADB7] text-xs font-semibold uppercase tracking-[0.12em] mt-1">{label}</p>
           </div>
         ))}
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 mb-8">
         {/* Top content by views */}
-        <div className="border border-[#2a2a2a] rounded-xl p-5">
+        <div className="bg-[#11151C] border border-white/[0.06] rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-5">
-            <FiBarChart2 className="text-[#E50914]" size={17} />
+            <FiBarChart2 className="text-[#F5AE19]" size={17} />
             <h2 className="text-white font-semibold text-sm">Most Viewed</h2>
           </div>
 
           {topContent.length === 0 ? (
-            <div className="text-center py-10 text-gray-600 text-sm">
+            <div className="text-center py-10 text-[#5d636e] text-sm">
               No views yet — share your content!
             </div>
           ) : (
             <div className="space-y-4">
               {topContent.map((item, i) => (
                 <div key={item._id} className="flex items-center gap-3">
-                  <span className="text-gray-600 text-xs font-bold w-5 text-right flex-shrink-0">
+                  <span className="text-[#5d636e] text-xs font-bold w-5 text-right flex-shrink-0">
                     {i + 1}
                   </span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -140,14 +146,14 @@ export default function DashboardPage() {
                     <p className="text-white text-xs font-semibold truncate">{item.title}</p>
                     <div className="mt-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#E50914] rounded-full transition-all"
+                        className="h-full bg-[#F5AE19] rounded-full transition-all"
                         style={{ width: `${Math.max(4, (item.views / maxViews) * 100)}%` }}
                       />
                     </div>
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
-                    <FiEye size={11} className="text-gray-500" />
-                    <span className="text-gray-400 text-xs font-semibold">{item.views.toLocaleString()}</span>
+                    <FiEye size={11} className="text-[#7d838f]" />
+                    <span className="text-[#A8ADB7] text-xs font-semibold">{item.views.toLocaleString()}</span>
                   </div>
                 </div>
               ))}
@@ -156,22 +162,22 @@ export default function DashboardPage() {
         </div>
 
         {/* Visitor breakdown */}
-        <div className="border border-[#2a2a2a] rounded-xl p-5">
+        <div className="bg-[#11151C] border border-white/[0.06] rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-5">
-            <FiCalendar className="text-[#E50914]" size={17} />
+            <FiCalendar className="text-[#F5AE19]" size={17} />
             <h2 className="text-white font-semibold text-sm">Visitor Summary</h2>
           </div>
           <div className="space-y-4">
             {[
               { label: 'Total site visitors', value: stats?.totalVisitors ?? 0, color: 'bg-blue-500' },
               { label: 'Visitors today',       value: stats?.todayVisitors ?? 0, color: 'bg-green-500' },
-              { label: 'Total content views',  value: stats?.totalViews ?? 0,   color: 'bg-[#E50914]' },
+              { label: 'Total content views',  value: stats?.totalViews ?? 0,   color: 'bg-[#F5AE19]' },
               { label: 'Total content',        value: stats?.total ?? 0,        color: 'bg-yellow-500' },
             ].map(({ label, value, color }) => (
-              <div key={label} className="flex items-center justify-between py-2 border-b border-[#1e1e1e] last:border-0">
+              <div key={label} className="flex items-center justify-between py-2 border-b border-white/[0.06] last:border-0">
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${color}`} />
-                  <span className="text-gray-400 text-sm">{label}</span>
+                  <span className="text-[#A8ADB7] text-sm">{label}</span>
                 </div>
                 <span className="text-white font-bold text-sm">{value.toLocaleString()}</span>
               </div>
@@ -184,18 +190,18 @@ export default function DashboardPage() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-white font-semibold flex items-center gap-2">
-            <FiEye size={15} className="text-gray-500" />
+            <FiEye size={15} className="text-[#7d838f]" />
             Views per Content
           </h2>
-          <Link href="/admin/manage" className="text-[#E50914] text-xs hover:underline">
+          <Link href="/admin/manage" className="text-[#F5AE19] text-xs hover:underline">
             Manage all →
           </Link>
         </div>
 
-        <div className="border border-[#2a2a2a] rounded-xl overflow-hidden">
+        <div className="border border-white/[0.08] rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#2a2a2a] text-gray-500 text-xs uppercase tracking-wide bg-white/[0.02]">
+              <tr className="border-b border-white/[0.08] text-[#7d838f] text-xs uppercase tracking-wide bg-white/[0.02]">
                 <th className="text-left px-4 py-3">Title</th>
                 <th className="text-left px-4 py-3 hidden md:table-cell">Type</th>
                 <th className="text-left px-4 py-3 hidden md:table-cell">Category</th>
@@ -206,14 +212,14 @@ export default function DashboardPage() {
             <tbody>
               {content.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center text-gray-600 py-10">
+                  <td colSpan={5} className="text-center text-[#5d636e] py-10">
                     No content yet.{' '}
-                    <Link href="/admin/upload" className="text-[#E50914] hover:underline">Upload now</Link>
+                    <Link href="/admin/upload" className="text-[#F5AE19] hover:underline">Upload now</Link>
                   </td>
                 </tr>
               ) : (
                 content.map((c) => (
-                  <tr key={c._id} className="border-b border-[#1a1a1a] hover:bg-white/[0.02] transition-colors">
+                  <tr key={c._id} className="border-b border-white/[0.05] hover:bg-white/[0.02] transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -225,8 +231,8 @@ export default function DashboardPage() {
                         <span className="text-white font-medium truncate max-w-[160px] md:max-w-[220px]">{c.title}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-400 hidden md:table-cell capitalize">{c.type}</td>
-                    <td className="px-4 py-3 text-gray-400 hidden md:table-cell">{c.category}</td>
+                    <td className="px-4 py-3 text-[#A8ADB7] hidden md:table-cell capitalize">{c.type}</td>
+                    <td className="px-4 py-3 text-[#A8ADB7] hidden md:table-cell">{c.category}</td>
                     <td className="px-4 py-3">
                       <span className={`text-[11px] px-2 py-1 rounded-full font-semibold ${
                         c.isPublished ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-400'
@@ -236,8 +242,8 @@ export default function DashboardPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="flex items-center justify-end gap-1.5">
-                        <FiEye size={12} className="text-gray-600" />
-                        <span className={`font-bold text-sm ${c.views > 0 ? 'text-white' : 'text-gray-600'}`}>
+                        <FiEye size={12} className="text-[#5d636e]" />
+                        <span className={`font-bold text-sm ${c.views > 0 ? 'text-white' : 'text-[#5d636e]'}`}>
                           {(c.views ?? 0).toLocaleString()}
                         </span>
                       </span>

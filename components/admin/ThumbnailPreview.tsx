@@ -39,11 +39,11 @@ export default function ThumbnailPreview({ src, title, info, onRemove }: Props) 
   const name   = title?.trim() || 'Your title';
 
   return (
-    <div className="rounded-xl border border-[#2a2a2a] bg-[#0d0d0d] p-4 space-y-4">
+    <div className="rounded-xl border border-white/[0.08] bg-[#0B0E13] p-4 space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-gray-300 text-xs font-semibold uppercase tracking-wide">How it will look</p>
         {onRemove && (
-          <button type="button" onClick={onRemove} className="flex items-center gap-1 text-gray-500 hover:text-white text-xs">
+          <button type="button" onClick={onRemove} className="flex items-center gap-1 text-[#7d838f] hover:text-white text-xs">
             <FiX size={13} /> Remove
           </button>
         )}
@@ -52,7 +52,7 @@ export default function ThumbnailPreview({ src, title, info, onRemove }: Props) 
       <div className="grid sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] gap-4 items-start">
         {/* Card */}
         <div>
-          <p className="text-gray-500 text-[11px] mb-1.5">Movie card</p>
+          <p className="text-[#7d838f] text-[11px] mb-1.5">Movie card</p>
           <div className="relative aspect-video rounded-xl overflow-hidden bg-[#191D25] ring-1 ring-white/10">
             <SmartImage
               src={src}
@@ -70,7 +70,7 @@ export default function ThumbnailPreview({ src, title, info, onRemove }: Props) 
 
         {/* Homepage banner (desktop) */}
         <div>
-          <p className="text-gray-500 text-[11px] mb-1.5">Homepage banner (desktop)</p>
+          <p className="text-[#7d838f] text-[11px] mb-1.5">Homepage banner (desktop)</p>
           <div className="relative aspect-[16/8] rounded-xl overflow-hidden bg-[#080A0E] ring-1 ring-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -96,7 +96,7 @@ export default function ThumbnailPreview({ src, title, info, onRemove }: Props) 
       {/* Details + advice */}
       {dims && advice && (
         <div className="space-y-2 text-xs">
-          <p className="text-gray-400">
+          <p className="text-[#A8ADB7]">
             {dims.w}×{dims.h}px · {advice.orientation}
             {poster && ' — shown in full with a blurred background, nothing cropped'}
             {info && (info.resized
