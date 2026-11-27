@@ -334,3 +334,6 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero poster entrance (opacity only, so it never fights the centring transform) */
+@keyframes heroPosterIn { from { opacity: 0; } to { opacity: 1; } }

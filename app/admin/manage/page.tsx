@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { adminFetchContent, adminTogglePublish, adminDeleteContent, adminUpdateContent } from '@/lib/api';
+import { adminFetchContent, adminTogglePublish, adminDeleteContent, adminUpdateContent, adminUploadThumbnail } from '@/lib/api';
+import { prepareThumbnail } from '@/lib/imageTools';
+import ThumbnailPreview, { UploadInfo } from '@/components/admin/ThumbnailPreview';
 import { Content } from '@/components/ContentCard';
 import {
   FiEdit2, FiTrash2, FiEye, FiEyeOff, FiLoader, FiSearch,
-  FiCheckCircle, FiAlertCircle, FiX,
+  FiCheckCircle, FiAlertCircle, FiX, FiUpload,
 } from 'react-icons/fi';
 
 const CATEGORIES = ['Action', 'Comedy', 'Drama', 'Horror', 'Sci-Fi', 'Romance', 'Thriller', 'Animation', 'Documentary', 'Fantasy', 'Other'];
@@ -18,6 +20,24 @@ export default function ManagePage() {
   const [editItem,  setEditItem]  = useState<Content | null>(null);
   const [delId,     setDelId]     = useState<string | null>(null);
   const [saving,    setSaving]    = useState(false);
+  const [thumbBusy, setThumbBusy] = useState(false);
+  const [thumbInfo, setThumbInfo] = useState<UploadInfo | null>(null);
+
+  // Replace an existing title's artwork (resized in the browser first).
+  const replaceThumbnail = async (file: File) => {
+    if (!editItem || !file.type.startsWith('image/')) return;
+    setThumbBusy(true);
+    try {
+      const prepared = await prepareThumbnail(file);
+      const { url } = await adminUploadThumbnail(prepared.file);
+      setEditItem((it) => (it ? { ...it, thumbnail: url } : it));
+      setThumbInfo({ originalBytes: prepared.originalBytes, finalBytes: prepared.finalBytes, resized: prepared.resized });
+    } catch {
+      showToast('Image upload failed', false);
+    } finally {
+      setThumbBusy(false);
+    }
+  };
 
   const showToast = (msg: string, ok = true) => {
     setToast({ msg, ok });
@@ -174,7 +194,7 @@ export default function ManagePage() {
                         {c.isPublished ? <FiEyeOff size={15} /> : <FiEye size={15} />}
                       </button>
                       <button
-                        onClick={() => setEditItem(c)}
+                        onClick={() => { setEditItem(c); setThumbInfo(null); }}
                         className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-blue-400 transition-colors"
                       >
                         <FiEdit2 size={15} />
@@ -244,7 +264,7 @@ export default function ManagePage() {
                       </button>
                       {/* Edit */}
                       <button
-                        onClick={() => setEditItem(c)}
+                        onClick={() => { setEditItem(c); setThumbInfo(null); }}
                         className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-blue-400 transition-colors"
                       >
                         <FiEdit2 size={15} />
@@ -295,9 +315,24 @@ export default function ManagePage() {
                 <label className="text-gray-500 text-xs uppercase tracking-wide block mb-1">{field}</label>
                 <input
                   type="text" value={String(editItem[field])}
-                  onChange={(e) => setEditItem({ ...editItem, [field]: e.target.value })}
+                  onChange={(e) => { setEditItem({ ...editItem, [field]: e.target.value }); if (field === 'thumbnail') setThumbInfo(null); }}
                   className="w-full bg-[#111] border border-[#333] text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-[#E50914]"
                 />
+                {field === 'thumbnail' && (
+                  <div className="mt-2 space-y-2">
+                    <label className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white cursor-pointer border border-[#333] rounded-lg px-3 py-1.5">
+                      {thumbBusy ? <FiLoader className="animate-spin" size={13} /> : <FiUpload size={13} />}
+                      {thumbBusy ? 'Optimising & uploading…' : 'Replace image'}
+                      <input
+                        type="file" accept="image/*" className="hidden" disabled={thumbBusy}
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) replaceThumbnail(f); e.target.value = ''; }}
+                      />
+                    </label>
+                    {editItem.thumbnail && (
+                      <ThumbnailPreview src={editItem.thumbnail} title={editItem.title} info={thumbInfo} />
+                    )}
+                  </div>
+                )}
               </div>
             ))}
 
@@ -381,7 +416,7 @@ export default function ManagePage() {
 function Modal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-      <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-6 w-full max-w-lg shadow-2xl animate-fade-in relative">
+      <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-6 w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl animate-fade-in relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-white">
           <FiX size={18} />
         </button>

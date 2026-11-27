@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Content } from './ContentCard';
 import { isInWatchlist, toggleWatchlist } from '@/lib/watchlist';
+import { WIDE_RATIO } from './SmartImage';
 import { FiPlay, FiPlus, FiCheck, FiChevronLeft, FiChevronRight, FiInfo, FiPause } from 'react-icons/fi';
 
 const ROTATE_MS = 8000;
@@ -26,6 +27,9 @@ export default function HeroBanner({ items }: { items: Content[] }) {
   const [reduced,  setReduced]  = useState(false);
   const [inList,   setInList]   = useState(false);
   const [broken,   setBroken]   = useState<Set<number>>(() => new Set());
+  // Natural width/height of each slide's artwork, to tell posters from banners.
+  const [ratios,   setRatios]   = useState<Record<number, number>>({});
+  const isPoster = (i: number) => ratios[i] !== undefined && ratios[i] < WIDE_RATIO;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,18 +99,25 @@ export default function HeroBanner({ items }: { items: Content[] }) {
       {count > 0 ? (
         featured.map((f, i) =>
           mounted.has(i) && !broken.has(i) ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={f._id}
-              src={f.thumbnail}
-              alt=""
-              aria-hidden="true"
-              fetchPriority={i === 0 ? 'high' : 'low'}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              onError={() => setBroken((b) => new Set(b).add(i))}
-              className={`hero-slide absolute inset-0 -z-10 w-full h-full object-cover object-[70%_center] ${i === idx ? 'opacity-100' : 'opacity-0'}`}
-            />
+            <div key={f._id} aria-hidden="true" className={`hero-slide absolute inset-0 -z-10 ${i === idx ? 'opacity-100' : 'opacity-0'}`}>
+              {/* Backdrop. Posters are blurred on large screens, where they are also shown whole (below). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={f.thumbnail}
+                alt=""
+                fetchPriority={i === 0 ? 'high' : 'low'}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                onLoad={(e) => {
+                  const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                  if (w && h) setRatios((r) => ({ ...r, [i]: w / h }));
+                }}
+                onError={() => setBroken((b) => new Set(b).add(i))}
+                className={`absolute inset-0 w-full h-full object-cover ${
+                  isPoster(i) ? 'object-[center_20%] lg:scale-110 lg:blur-2xl lg:brightness-[0.55]' : 'object-[70%_center]'
+                }`}
+              />
+            </div>
           ) : null
         )
       ) : null}
@@ -114,6 +125,18 @@ export default function HeroBanner({ items }: { items: Content[] }) {
       {/* Fallback backdrop (no content or broken artwork) */}
       {(count === 0 || broken.has(idx)) && (
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_70%_at_75%_35%,rgba(245,174,25,0.18),transparent_60%),radial-gradient(ellipse_60%_60%_at_20%_80%,rgba(217,154,19,0.08),transparent_60%),linear-gradient(180deg,#11151C,#080A0E)]" />
+      )}
+
+      {/* Tall posters: shown in full beside the copy on large screens */}
+      {item && isPoster(idx) && !broken.has(idx) && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={`poster-${item._id}`}
+          src={item.thumbnail}
+          alt={`${item.title} poster`}
+          decoding="async"
+          className="hidden lg:block absolute z-0 right-[7%] xl:right-[10%] top-1/2 -translate-y-[46%] h-[64%] w-auto max-w-[34%] object-contain rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 animate-[heroPosterIn_0.7s_ease_both]"
+        />
       )}
 
       {/* Readability overlays */}

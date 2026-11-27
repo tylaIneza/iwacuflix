@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FiPlay, FiPlus, FiCheck } from 'react-icons/fi';
 import { isInWatchlist, toggleWatchlist } from '@/lib/watchlist';
+import SmartImage from './SmartImage';
 
 export interface Content {
   _id: string;
@@ -16,7 +17,7 @@ export interface Content {
   episode?: number;
   isPublished: boolean;
   createdAt: string;
-  /** Real play count (tracked by /api/content/[id]/view). */
+  /** Play count, where the backend provides one. */
   views?: number;
 }
 
@@ -77,16 +78,12 @@ export default function ContentCard({ content, progress, fluid }: Props) {
     >
       <div className="relative aspect-video rounded-xl overflow-hidden bg-[#191D25] ring-1 ring-white/[0.06] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.8)] group-hover:ring-[#F5AE19]/40 transition-[box-shadow] duration-300">
         {!imgErr ? (
-          // Plain <img>: thumbnails come from arbitrary admin-supplied hosts, which the Next image optimizer may not be allowed to fetch.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          // Plain <img> (via SmartImage): thumbnails come from arbitrary admin-supplied hosts.
+          // Wide art fills the card; tall posters are shown whole over a blurred backdrop.
+          <SmartImage
             src={content.thumbnail}
             alt={`${content.title} artwork`}
-            loading="lazy"
-            decoding="async"
-            width={480}
-            height={270}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+            imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.06]"
             onError={() => setImgErr(true)}
           />
         ) : (

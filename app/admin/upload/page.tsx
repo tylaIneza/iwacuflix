@@ -2,6 +2,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminCreateContent, adminUploadThumbnail, adminFetchCategories } from '@/lib/api';
+import { prepareThumbnail } from '@/lib/imageTools';
+import ThumbnailPreview, { UploadInfo } from '@/components/admin/ThumbnailPreview';
 import {
   FiUpload, FiImage, FiLoader, FiCheckCircle, FiAlertCircle, FiX, FiTag,
 } from 'react-icons/fi';
@@ -29,6 +31,7 @@ export default function UploadPage() {
     type: 'movie', category: '', season: '1', episode: '1', isPublished: false,
   });
   const [thumbPreview, setThumbPreview] = useState('');
+  const [thumbInfo,    setThumbInfo]    = useState<UploadInfo | null>(null);
   const [uploading,    setUploading]    = useState(false);
   const [submitting,   setSubmitting]   = useState(false);
   const [success,      setSuccess]      = useState(false);
@@ -60,6 +63,7 @@ export default function UploadPage() {
       type: 'movie', category: cats[0] ?? '', season: '1', episode: '1', isPublished: false,
     });
     setThumbPreview('');
+    setThumbInfo(null);
     setError('');
   }, []);
 
@@ -68,11 +72,16 @@ export default function UploadPage() {
     setUploading(true);
     setError('');
     try {
-      const { url } = await adminUploadThumbnail(file);
+      // Shrink oversized photos in the browser before uploading (max 1920px, high-quality JPEG).
+      const prepared = await prepareThumbnail(file);
+      const { url } = await adminUploadThumbnail(prepared.file);
       set('thumbnail', url);
       setThumbPreview(url);
-    } catch {
-      setError('Thumbnail upload failed. Try pasting a URL instead.');
+      setThumbInfo({ originalBytes: prepared.originalBytes, finalBytes: prepared.finalBytes, resized: prepared.resized });
+    } catch (err) {
+      setError(err instanceof Error && err.message.startsWith('Could not read')
+        ? 'This image file could not be read. Try a JPG, PNG or WebP.'
+        : 'Thumbnail upload failed. Try pasting a URL instead.');
     } finally {
       setUploading(false);
     }
@@ -212,7 +221,7 @@ export default function UploadPage() {
           <div className="space-y-2">
             <input
               type="url" value={form.thumbnail}
-              onChange={(e) => { set('thumbnail', e.target.value); setThumbPreview(e.target.value); }}
+              onChange={(e) => { set('thumbnail', e.target.value); setThumbPreview(e.target.value); setThumbInfo(null); }}
               placeholder="https://… or upload a file below"
               className={inputCls}
             />
@@ -227,20 +236,20 @@ export default function UploadPage() {
               {uploading
                 ? <FiLoader className="animate-spin text-[#E50914] mx-auto mb-1" size={20} />
                 : <FiImage className="text-gray-600 mx-auto mb-1" size={20} />}
-              <p className="text-gray-600 text-xs">{uploading ? 'Uploading…' : 'Click to upload an image'}</p>
+              <p className="text-gray-600 text-xs">{uploading ? 'Optimising & uploading…' : 'Click to upload an image'}</p>
+              {!uploading && (
+                <p className="text-gray-700 text-[11px] mt-1">
+                  Best: landscape 1920×1080 (16:9). Portrait posters (e.g. 1000×1500) are shown in full. Large photos are resized automatically.
+                </p>
+              )}
             </div>
             {thumbPreview && (
-              <div className="relative inline-block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={thumbPreview} alt="Preview" className="h-24 rounded object-cover" />
-                <button
-                  type="button"
-                  onClick={() => { setThumbPreview(''); set('thumbnail', ''); }}
-                  className="absolute -top-1.5 -right-1.5 bg-gray-800 text-white rounded-full p-0.5"
-                >
-                  <FiX size={12} />
-                </button>
-              </div>
+              <ThumbnailPreview
+                src={thumbPreview}
+                title={form.title}
+                info={thumbInfo}
+                onRemove={() => { setThumbPreview(''); setThumbInfo(null); set('thumbnail', ''); }}
+              />
             )}
           </div>
         </Field>
