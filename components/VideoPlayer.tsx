@@ -6,7 +6,7 @@ import {
   FiMaximize, FiMinimize,
   FiVolume2, FiVolumeX, FiVolume1,
   FiSkipBack, FiSkipForward,
-  FiSettings,
+  FiSettings, FiX, FiRotateCw,
 } from 'react-icons/fi';
 
 interface Content {
@@ -129,6 +129,12 @@ export default function VideoPlayer({
   const [hoverX,       setHoverX]       = useState(0);
   const [seekFlash,    setSeekFlash]    = useState<'back' | 'fwd' | null>(null);
   const [centerFlash,  setCenterFlash]  = useState<'play' | 'pause' | null>(null);
+  // Phone rotation: real fullscreen + orientation lock where supported (Android),
+  // otherwise a "pseudo" fullscreen that turns the player sideways (iPhone).
+  const [pseudoFs,     setPseudoFs]     = useState(false);
+  const [portrait,     setPortrait]     = useState(false);
+  const [touch,        setTouch]        = useState(false);
+  const [locked,       setLocked]       = useState(false);
 
   const hideTimer    = useRef<ReturnType<typeof setTimeout>>();
   const isPlayingRef = useRef(false);
@@ -155,7 +161,17 @@ export default function VideoPlayer({
 
   // ── Fullscreen listener ───────────────────────────────
   useEffect(() => {
-    const onFsChange = () => setIsFs(!!document.fullscreenElement);
+    const onFsChange = () => {
+      const fs = !!document.fullscreenElement;
+      setIsFs(fs);
+      const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void };
+      if (fs && window.matchMedia('(pointer: coarse)').matches && so?.lock) {
+        so.lock('landscape').then(() => setLocked(true)).catch(() => setLocked(false));
+      } else if (!fs) {
+        try { so?.unlock?.(); } catch { /* not supported */ }
+        setLocked(false);
+      }
+    };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
     const v = videoRef.current;
@@ -170,6 +186,28 @@ export default function VideoPlayer({
       v?.removeEventListener('webkitendfullscreen',   onIosExit);
     };
   }, []);
+
+  // ── Orientation / device tracking ─────────────────────
+  useEffect(() => {
+    const sync = () => {
+      setPortrait(window.innerHeight > window.innerWidth);
+      setTouch(window.matchMedia('(pointer: coarse)').matches);
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    return () => { window.removeEventListener('resize', sync); window.removeEventListener('orientationchange', sync); };
+  }, []);
+
+  // Pseudo fullscreen: lock page scroll, Esc to exit
+  useEffect(() => {
+    if (!pseudoFs) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPseudoFs(false); };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); };
+  }, [pseudoFs]);
 
   // ── Keyboard shortcuts ────────────────────────────────
   useEffect(() => {
@@ -299,22 +337,32 @@ export default function VideoPlayer({
     const v  = videoRef.current;
     const el = containerRef.current;
     if (!el) return;
+    if (pseudoFs) { setPseudoFs(false); return; }
     const inFs = !!document.fullscreenElement || !!(v as any)?.webkitDisplayingFullscreen;
     if (!inFs) {
+      // iPhone + our own <video>: native fullscreen rotates with the device.
       if (!document.fullscreenEnabled && (v as any)?.webkitEnterFullscreen) {
         (v as any).webkitEnterFullscreen();
         return;
       }
-      try { await el.requestFullscreen(); }
-      catch {
-        try { (el as any).webkitRequestFullscreen?.(); }
-        catch { (v as any)?.webkitEnterFullscreen?.(); }
+      const canElementFs = document.fullscreenEnabled && typeof el.requestFullscreen === 'function';
+      if (canElementFs) {
+        try { await el.requestFullscreen(); return; } catch { /* fall through */ }
       }
+      // Old WebKit-only API (e.g. older iPad Safari): only when the standard one is missing,
+      // because it fails silently instead of reporting errors.
+      if (typeof el.requestFullscreen !== 'function' && typeof (el as any).webkitRequestFullscreen === 'function'
+          && (document as any).webkitFullscreenEnabled) {
+        (el as any).webkitRequestFullscreen();
+        return;
+      }
+      // No fullscreen API (e.g. iPhone with an embedded player): fill the screen ourselves.
+      setPseudoFs(true);
     } else {
       if ((v as any)?.webkitExitFullscreen) (v as any).webkitExitFullscreen();
       else document.exitFullscreen().catch(() => {});
     }
-  }, []);
+  }, [pseudoFs]);
 
   // ── Picture in Picture ────────────────────────────────
   const togglePip = useCallback(async () => {
@@ -429,13 +477,22 @@ export default function VideoPlayer({
   const pct           = dur > 0 ? Math.min(100, (currTime / dur) * 100) : 0;
   const volIcon       = muted || volume === 0 ? FiVolumeX : volume < 0.5 ? FiVolume1 : FiVolume2;
   const VolIcon       = volIcon;
+  const fsActive      = isFs || pseudoFs;
+  // Turn the picture sideways when the phone is held upright in fullscreen and
+  // the browser couldn't lock landscape (iPhone, some Android browsers).
+  const rotate        = fsActive && touch && portrait && !locked;
+  const rotStyle: React.CSSProperties = rotate
+    ? { position: 'absolute', width: '100dvh', height: '100vw', top: '50%', left: '50%', transform: 'translate(-50%, -50%) rotate(90deg)' }
+    : { position: 'absolute', inset: 0 };
 
   return (
     <div className="w-full">
       <div
         ref={containerRef}
-        className="video-shell relative w-full rounded-xl sm:rounded-2xl overflow-hidden select-none"
-        style={{
+        className={`video-shell relative w-full overflow-hidden select-none ${pseudoFs ? '' : 'rounded-xl sm:rounded-2xl'}`}
+        style={pseudoFs ? {
+          position: 'fixed', inset: 0, zIndex: 200, width: '100vw', height: '100dvh', paddingBottom: 0, background: '#000',
+        } : {
           paddingBottom: '56.25%',
           background: '#000',
           boxShadow: `0 0 0 1px rgba(255,255,255,0.06), 0 20px 60px rgba(0,0,0,0.9), 0 0 40px ${platform.color}15`,
@@ -443,6 +500,22 @@ export default function VideoPlayer({
         onMouseMove={kind === 'video' ? resetCtrls : undefined}
         onMouseLeave={kind === 'video' ? () => { if (isPlayingRef.current) scheduleHide(); } : undefined}
       >
+       <div style={rotStyle}>
+        {/* ── Brand watermark ── */}
+        <PlayerWatermark offset={fsActive && kind === 'iframe'} dim={kind === 'video' && isPlaying && !ctrlVisible} />
+
+        {/* ── Exit fullscreen (embedded players have no controls of ours) ── */}
+        {fsActive && kind === 'iframe' && (
+          <button
+            type="button"
+            onClick={() => toggleFs()}
+            aria-label="Exit full screen"
+            className="absolute top-3 left-3 z-40 w-10 h-10 rounded-full bg-black/60 backdrop-blur-sm text-white flex items-center justify-center border border-white/15 hover:bg-black/80"
+          >
+            <FiX size={18} />
+          </button>
+        )}
+
         {/* ── Loading overlay ── */}
         {!ready && !errored && (
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black">
@@ -461,6 +534,9 @@ export default function VideoPlayer({
                   className="absolute inset-2 rounded-full border border-transparent animate-spin"
                   style={{ borderTopColor: `${platform.color}60`, animationDuration: '1.5s', animationDirection: 'reverse' }}
                 />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <BrandMark size={22} />
+                </div>
               </div>
               <div className="text-center px-4">
                 <p className="text-white text-sm font-semibold line-clamp-1 mb-0.5">{content.title}</p>
@@ -796,13 +872,58 @@ export default function VideoPlayer({
             )}
           </>
         )}
+       </div>
       </div>
 
+      {/* Embedded players: our fullscreen keeps the logo and turns the phone to landscape */}
+      {kind === 'iframe' && !fsActive && (
+        <div className="mt-2.5 flex items-center justify-between gap-3">
+          <p className="text-[#7d838f] text-[11px] leading-snug">
+            {touch ? 'Tip: use “Watch full screen” to fill your screen in landscape.' : 'Press the button to watch in full screen.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => toggleFs()}
+            className="flex-shrink-0 inline-flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] text-[#080A0E] text-xs font-extrabold uppercase tracking-wider px-3.5 py-2 rounded-lg transition-colors"
+          >
+            {touch ? <FiRotateCw size={14} /> : <FiMaximize size={14} />} Watch full screen
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
 // ── Small helper components ────────────────────────────────
+/** Gold Iwacuflix monogram (same artwork as the site logo). */
+function BrandMark({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#F5AE19" />
+      <rect x="7" y="5" width="18" height="4" rx="1" fill="#080A0E" />
+      <rect x="12" y="9" width="8" height="14" fill="#080A0E" />
+      <rect x="7" y="23" width="18" height="4" rx="1" fill="#080A0E" />
+      <path d="M14.5 12.5 L18.5 16 L14.5 19.5 Z" fill="#F5AE19" />
+    </svg>
+  );
+}
+
+/** Logo watermark over the picture. Never blocks clicks/taps on the video. */
+function PlayerWatermark({ offset, dim }: { offset?: boolean; dim?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`absolute top-3 z-30 pointer-events-none flex items-center gap-1.5 transition-opacity duration-500 ${offset ? 'left-16' : 'left-3'} ${dim ? 'opacity-40' : 'opacity-80'}`}
+      style={{ filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.8))' }}
+    >
+      <BrandMark size={20} />
+      <span className="font-bebas text-white text-base sm:text-lg leading-none" style={{ letterSpacing: '0.14em' }}>
+        IWACU<span className="text-[#F5AE19]">FLIX</span>
+      </span>
+    </div>
+  );
+}
+
 function CtrlBtn({
   children, className = '', ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { className?: string }) {
