@@ -8,6 +8,7 @@ import { FiPlay, FiPlus, FiCheck, FiChevronLeft, FiChevronRight, FiInfo, FiPause
 
 const ROTATE_MS = 8000;
 
+// Defaults. The live text is edited in Admin → Homepage and passed in as props.
 const HEADLINE = 'Stories Beyond Borders';
 const INTRO =
   'Discover unforgettable African stories, powerful performances, and global entertainment — all in one place.';
@@ -16,7 +17,7 @@ const INTRO =
  * Cinematic hero. `items` are real published titles chosen by the page;
  * with none, it renders a designed brand state (no fake movies).
  */
-export default function HeroBanner({ items }: { items: Content[] }) {
+export default function HeroBanner({ items, headline = HEADLINE, intro = INTRO }: { items: Content[]; headline?: string; intro?: string }) {
   const featured = items.slice(0, 5);
   const count    = featured.length;
 
@@ -147,9 +148,9 @@ export default function HeroBanner({ items }: { items: Content[] }) {
       <div className="relative min-h-[clamp(600px,86svh,940px)] max-w-[1600px] mx-auto px-4 md:px-8 xl:px-12 flex flex-col justify-end pb-24 md:pb-28 pt-28">
         <div className="max-w-2xl">
           <h1 className="font-bebas text-white text-[3.1rem] leading-[0.92] sm:text-7xl lg:text-[5.75rem]" style={{ letterSpacing: '0.03em' }}>
-            {HEADLINE}
+            {headline}
           </h1>
-          <p className="mt-4 text-[#D5D8DE] text-[0.95rem] md:text-lg leading-relaxed max-w-xl">{INTRO}</p>
+          <p className="mt-4 text-[#D5D8DE] text-[0.95rem] md:text-lg leading-relaxed max-w-xl">{intro}</p>
 
           {item ? (
             <div key={item._id} className="mt-7 md:mt-9 pl-4 border-l-2 border-[#F5AE19] fade-up" aria-live={autoplay ? 'off' : 'polite'}>

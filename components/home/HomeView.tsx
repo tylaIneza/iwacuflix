@@ -28,7 +28,9 @@ const byNewest = (a: Content, b: Content) =>
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 
 // ── Homepage (no filters) ───────────────────────────────────
-function HomeSections() {
+interface HeroText { headline?: string; intro?: string }
+
+function HomeSections({ headline, intro }: HeroText) {
   const router = useRouter();
   const [all,      setAll]      = useState<Content[]>([]);
   const [status,   setStatus]   = useState<'loading' | 'ready' | 'error'>('loading');
@@ -111,7 +113,7 @@ function HomeSections() {
     // A failed request is NOT an empty catalog — say so and offer a retry.
     return (
       <>
-        <HeroBanner items={[]} />
+        <HeroBanner items={[]} headline={headline} intro={intro} />
         <div className="max-w-xl mx-auto px-4 py-16 text-center" role="alert">
           <p className="text-white font-semibold">We couldn&apos;t load the catalog right now.</p>
           <p className="text-[#A8ADB7] text-sm mt-2">Please check your connection and try again.</p>
@@ -126,7 +128,7 @@ function HomeSections() {
 
   return (
     <>
-      <HeroBanner items={d.featured} />
+      <HeroBanner items={d.featured} headline={headline} intro={intro} />
 
       <div className="max-w-[1600px] mx-auto px-4 md:px-8 xl:px-12">
         <AdUnit slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME} className="my-6" />
@@ -262,17 +264,17 @@ function BrowseView({ type, category, q }: { type: string; category: string; q: 
   );
 }
 
-function HomeRouter() {
+function HomeRouter(hero: HeroText) {
   const params   = useSearchParams();
   const type     = params.get('type') ?? '';
   const category = params.get('category') ?? '';
   const q        = (params.get('q') ?? '').trim();
   const browsing = !!(q || category || type === 'movie' || type === 'series');
 
-  return browsing ? <BrowseView type={type} category={category} q={q} /> : <HomeSections />;
+  return browsing ? <BrowseView type={type} category={category} q={q} /> : <HomeSections {...hero} />;
 }
 
-export default function HomeView() {
+export default function HomeView(hero: HeroText) {
   // Existing site-visit analytics for the homepage.
   useEffect(() => { recordVisit('/'); }, []);
 
@@ -281,7 +283,7 @@ export default function HomeView() {
       <Navbar />
       <main id="main">
         <Suspense fallback={<><SkeletonHero /><SkeletonRow /></>}>
-          <HomeRouter />
+          <HomeRouter {...hero} />
         </Suspense>
       </main>
       <Footer />

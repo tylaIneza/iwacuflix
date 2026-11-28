@@ -13,6 +13,9 @@ node_modules/
 public/uploads/*
 !public/uploads/.gitkeep
 
+# Server data: uploaded thumbnails + editable site settings
+data/
+
 # Misc
 .DS_Store
 *.log

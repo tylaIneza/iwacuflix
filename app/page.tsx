@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HomeView from '@/components/home/HomeView';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 // Render per request: the homepage switches views via ?type= / ?category= / ?q=,
 // and a statically prerendered "/" makes the client router ignore links back to
@@ -28,6 +29,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
-  return <HomeView />;
+export default async function HomePage() {
+  // Headline text editable in Admin → Homepage.
+  const { heroHeadline, heroIntro } = await getSiteSettings();
+  return <HomeView headline={heroHeadline} intro={heroIntro} />;
 }
