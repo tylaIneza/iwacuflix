@@ -2,9 +2,12 @@ import Link from 'next/link';
 import { FiArrowRight } from 'react-icons/fi';
 import ContentCard, { Content } from '../ContentCard';
 
-/** Titles whose category or title clearly marks them as African cinema. */
+/**
+ * "Automatic" mode: titles whose category or title clearly marks them as African cinema.
+ * Matches at the start of a word only, so e.g. "Umuganda" is not read as "Uganda".
+ */
 export const AFRICAN_PATTERN =
-  /afric|rwand|kinyarwanda|nollywood|nigeria|kenya|ghana|uganda|tanzania|congo|burundi|swahili|ethiopia|senegal|cameroon|zambia|zimbabwe|south afric/i;
+  /\b(afric|rwand|kinyarwanda|nollywood|nigeri|kenya|ghana|uganda|tanzania|congo|burundi|swahili|ethiopia|senegal|cameroon|zambia|zimbabwe)/i;
 
 export default function AfricanCinemaSection({ items }: { items: Content[] }) {
   const hasItems = items.length > 0;

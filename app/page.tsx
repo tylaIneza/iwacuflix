@@ -31,6 +31,13 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   // Headline text editable in Admin → Homepage.
-  const { heroHeadline, heroIntro } = await getSiteSettings();
-  return <HomeView headline={heroHeadline} intro={heroIntro} />;
+  const s = await getSiteSettings();
+  return (
+    <HomeView
+      headline={s.heroHeadline}
+      intro={s.heroIntro}
+      africanMode={s.africanMode}
+      africanCategories={s.africanCategories}
+    />
+  );
 }

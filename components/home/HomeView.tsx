@@ -28,9 +28,15 @@ const byNewest = (a: Content, b: Content) =>
   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 
 // ── Homepage (no filters) ───────────────────────────────────
-interface HeroText { headline?: string; intro?: string }
+interface HeroText {
+  headline?: string;
+  intro?: string;
+  /** African Cinema section source (Admin → Homepage). */
+  africanMode?: 'auto' | 'categories' | 'hidden';
+  africanCategories?: string[];
+}
 
-function HomeSections({ headline, intro }: HeroText) {
+function HomeSections({ headline, intro, africanMode = 'auto', africanCategories = [] }: HeroText) {
   const router = useRouter();
   const [all,      setAll]      = useState<Content[]>([]);
   const [status,   setStatus]   = useState<'loading' | 'ready' | 'error'>('loading');
@@ -52,6 +58,23 @@ function HomeSections({ headline, intro }: HeroText) {
     window.addEventListener('watchlist-change', sync);
     return () => window.removeEventListener('watchlist-change', sync);
   }, [load]);
+
+  // "categories" mode: fetch the chosen categories directly, so older titles
+  // outside the homepage's recent slice are included too.
+  const [chosenAfrican, setChosenAfrican] = useState<Content[]>([]);
+  const catKey = africanCategories.join('\u0000');
+  useEffect(() => {
+    if (africanMode !== 'categories' || africanCategories.length === 0) { setChosenAfrican([]); return; }
+    const wanted = new Set(africanCategories.map((c) => c.toLowerCase()));
+    Promise.all(africanCategories.map((category) => fetchContent({ category }).catch(() => [])))
+      .then((lists: Content[][]) => {
+        const byId = new Map<string, Content>();
+        // The API matches categories loosely; keep exact (case-insensitive) matches only.
+        lists.flat().forEach((c) => { if (wanted.has(c.category?.trim().toLowerCase())) byId.set(c._id, c); });
+        setChosenAfrican([...byId.values()].sort(byNewest).slice(0, ROW_MAX));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [africanMode, catKey]);
 
   const d = useMemo(() => {
     const newest = [...all].sort(byNewest);
@@ -167,7 +190,9 @@ function HomeSections({ headline, intro }: HeroText) {
 
       <ContentRow id="series" eyebrow="Binge-worthy" title="Series" items={d.series} watchMap={watchMap} seeAllHref="/?type=series" />
 
-      <AfricanCinemaSection items={d.african} />
+      {africanMode !== 'hidden' && (
+        <AfricanCinemaSection items={africanMode === 'categories' ? chosenAfrican : d.african} />
+      )}
 
       <CreatorBanner />
 
