@@ -231,6 +231,14 @@ export default function WatchPage() {
                   {content.type === 'movie' ? 'Movie' : 'Series'}
                 </span>
                 <span className="text-gray-500 text-xs">{content.category}</span>
+                {content.version === 'agasobanuye' && (
+                  <span className="inline-flex items-center text-[11px] font-extrabold uppercase tracking-wider text-[#F5AE19] ring-1 ring-[#F5AE19]/50 bg-[#F5AE19]/10 px-2 py-0.5 rounded">
+                    Agasobanuye{content.translator ? ` · ${content.translator}` : ''}
+                  </span>
+                )}
+                {content.version === 'original' && (
+                  <span className="text-gray-500 text-xs">· Original language</span>
+                )}
                 {content.type === 'series' && content.season && content.episode && (
                   <span className="text-gray-500 text-xs">· Season {content.season} · Episode {content.episode}</span>
                 )}

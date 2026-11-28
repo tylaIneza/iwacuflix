@@ -59,6 +59,19 @@ function HomeSections({ headline, intro, africanMode = 'auto', africanCategories
     return () => window.removeEventListener('watchlist-change', sync);
   }, [load]);
 
+  // Agasobanuye / Worldwide rows: fetched directly so older titles are included.
+  // Results are also checked here, in case an older API ignores the filter.
+  const [agaso, setAgaso] = useState<Content[]>([]);
+  const [world, setWorld] = useState<Content[]>([]);
+  useEffect(() => {
+    fetchContent({ version: 'agasobanuye', limit: String(ROW_MAX) })
+      .then((rows: Content[]) => setAgaso(rows.filter((c) => c.version === 'agasobanuye').slice(0, ROW_MAX)))
+      .catch(() => setAgaso([]));
+    fetchContent({ version: 'original', limit: String(ROW_MAX) })
+      .then((rows: Content[]) => setWorld(rows.filter((c) => c.version === 'original').slice(0, ROW_MAX)))
+      .catch(() => setWorld([]));
+  }, []);
+
   // "categories" mode: fetch the chosen categories directly, so older titles
   // outside the homepage's recent slice are included too.
   const [chosenAfrican, setChosenAfrican] = useState<Content[]>([]);
@@ -164,6 +177,9 @@ function HomeSections({ headline, intro, africanMode = 'auto', africanCategories
         <ContentRow id="my-list" eyebrow="Saved for later" title="My List" items={myListContent} watchMap={watchMap} seeAllHref="/list" />
       )}
 
+      <ContentRow id="agasobanuye" eyebrow="Mu Kinyarwanda" title="Agasobanuye" items={agaso} watchMap={watchMap} seeAllHref="/?version=agasobanuye" />
+      <ContentRow id="worldwide" eyebrow="Original language" title="Worldwide" items={world} watchMap={watchMap} seeAllHref="/?version=original" />
+
       {d.trending.length > 0 && (
         <ContentRow id="trending" eyebrow="Most watched on Iwacuflix" title="🔥 Trending Now" items={d.trending} watchMap={watchMap} />
       )}
@@ -202,7 +218,7 @@ function HomeSections({ headline, intro, africanMode = 'auto', africanCategories
 }
 
 // ── Filtered views: ?type= / ?category= / ?q= ──────────────────
-function BrowseView({ type, category, q }: { type: string; category: string; q: string }) {
+function BrowseView({ type, category, q, version }: { type: string; category: string; q: string; version: string }) {
   const [items,  setItems]  = useState<Content[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
@@ -212,19 +228,29 @@ function BrowseView({ type, category, q }: { type: string; category: string; q: 
     const params: Record<string, string> = {};
     if (q) params.search = q;
     else if (category) params.category = category;
+    else if (version) params.version = version;
     else if (type) params.type = type;
     fetchContent(params)
-      .then((rows: Content[]) => { setItems(rows); setStatus('ready'); })
+      .then((rows: Content[]) => {
+        setItems(!q && !category && version ? rows.filter((c) => c.version === version) : rows);
+        setStatus('ready');
+      })
       .catch((err) => { console.error(err); setStatus('error'); });
-  }, [type, category, q]);
+  }, [type, category, q, version]);
 
   useEffect(() => { load(); }, [load]);
 
-  const heading = q ? `Results for “${q}”` : category ? category : type === 'series' ? 'Series' : 'Movies';
-  const eyebrow = q ? 'Search' : category ? 'Category' : 'Browse';
+  const byVersion = !q && !category && !!version;
+  const heading = q ? `Results for “${q}”` : category ? category
+    : version === 'agasobanuye' ? 'Agasobanuye' : version === 'original' ? 'Worldwide'
+    : type === 'series' ? 'Series' : 'Movies';
+  const eyebrow = q ? 'Search' : category ? 'Category'
+    : version === 'agasobanuye' ? 'Mu Kinyarwanda' : version === 'original' ? 'Original language' : 'Browse';
   const tabs = [
-    { href: '/?type=movie',  label: 'Movies', on: !q && !category && type === 'movie' },
-    { href: '/?type=series', label: 'Series', on: !q && !category && type === 'series' },
+    { href: '/?type=movie',           label: 'Movies',      on: !q && !category && !version && type === 'movie' },
+    { href: '/?type=series',          label: 'Series',      on: !q && !category && !version && type === 'series' },
+    { href: '/?version=agasobanuye',  label: 'Agasobanuye', on: byVersion && version === 'agasobanuye' },
+    { href: '/?version=original',     label: 'Worldwide',   on: byVersion && version === 'original' },
   ];
 
   return (
@@ -294,9 +320,11 @@ function HomeRouter(hero: HeroText) {
   const type     = params.get('type') ?? '';
   const category = params.get('category') ?? '';
   const q        = (params.get('q') ?? '').trim();
-  const browsing = !!(q || category || type === 'movie' || type === 'series');
+  const v        = params.get('version') ?? '';
+  const version  = v === 'agasobanuye' || v === 'original' ? v : '';
+  const browsing = !!(q || category || version || type === 'movie' || type === 'series');
 
-  return browsing ? <BrowseView type={type} category={category} q={q} /> : <HomeSections {...hero} />;
+  return browsing ? <BrowseView type={type} category={category} q={q} version={version} /> : <HomeSections {...hero} />;
 }
 
 export default function HomeView(hero: HeroText) {

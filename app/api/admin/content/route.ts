@@ -9,6 +9,7 @@ export async function GET(req: NextRequest) {
     const items = await Content.findAll({
       ...(searchParams.get('type')   && { type:   searchParams.get('type')!   }),
       ...(searchParams.get('search') && { search: searchParams.get('search')! }),
+      ...(searchParams.get('version') && { version: searchParams.get('version')! }),
     });
     return NextResponse.json(items);
   } catch {

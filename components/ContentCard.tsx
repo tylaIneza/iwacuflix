@@ -19,6 +19,9 @@ export interface Content {
   createdAt: string;
   /** Play count, where the backend provides one. */
   views?: number;
+  /** Agasobanuye (Kinyarwanda translation) or Original. null/undefined = not set. */
+  version?: 'original' | 'agasobanuye' | null;
+  translator?: string | null;
 }
 
 interface Props {
@@ -65,6 +68,7 @@ export default function ContentCard({ content, progress, fluid }: Props) {
   const meta = [
     content.type === 'series' ? 'Series' : 'Movie',
     content.type === 'series' && content.season && content.episode ? `S${content.season} · E${content.episode}` : null,
+    content.version === 'agasobanuye' ? (content.translator ? `Agasobanuye · ${content.translator}` : 'Agasobanuye') : null,
     content.category,
   ].filter(Boolean).join(' · ');
 
@@ -100,10 +104,19 @@ export default function ContentCard({ content, progress, fluid }: Props) {
           <p className="text-[0.7rem] text-white/85 leading-snug line-clamp-2">{content.description}</p>
         </div>
 
-        {isNew && (
-          <span className="absolute top-2 left-2 text-[0.6rem] font-extrabold uppercase tracking-wider bg-[#F5AE19] text-[#080A0E] px-1.5 py-0.5 rounded">
-            New
-          </span>
+        {(isNew || content.version === 'agasobanuye') && (
+          <div className="absolute top-2 left-2 flex flex-wrap gap-1 pr-10">
+            {isNew && (
+              <span className="text-[0.6rem] font-extrabold uppercase tracking-wider bg-[#F5AE19] text-[#080A0E] px-1.5 py-0.5 rounded">
+                New
+              </span>
+            )}
+            {content.version === 'agasobanuye' && (
+              <span className="text-[0.6rem] font-extrabold uppercase tracking-wider bg-black/75 text-[#F5AE19] ring-1 ring-[#F5AE19]/60 px-1.5 py-0.5 rounded">
+                Agasobanuye
+              </span>
+            )}
+          </div>
         )}
 
         <button

@@ -7,13 +7,14 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { getWatchlist } from '@/lib/watchlist';
 import Logo from './Logo';
 
-type NavKey = 'home' | 'movie' | 'series' | 'genres' | 'creators' | 'about';
+type NavKey = 'home' | 'movie' | 'series' | 'agasobanuye' | 'genres' | 'creators' | 'about';
 
 // Every link points at a real route or a real homepage section.
 const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: 'home',     href: '/',              label: 'Home' },
   { key: 'movie',    href: '/?type=movie',   label: 'Movies' },
   { key: 'series',   href: '/?type=series',  label: 'Series' },
+  { key: 'agasobanuye', href: '/?version=agasobanuye', label: 'Agasobanuye' },
   { key: 'genres',   href: '/#genres',       label: 'Categories' },
   { key: 'creators', href: '/#creators',     label: 'Creators' },
   { key: 'about',    href: '/about-us',      label: 'About' },
@@ -88,6 +89,7 @@ function NavbarView({ params }: { params: URLSearchParams | null }) {
   const active: NavKey | null = (() => {
     if (pathname === '/about-us') return 'about';
     if (pathname !== '/') return null;
+    if (params?.get('version') === 'agasobanuye') return 'agasobanuye';
     const type = params?.get('type');
     if (type === 'movie' || type === 'series') return type;
     if (params?.get('category')) return 'genres';
@@ -148,7 +150,8 @@ function NavbarView({ params }: { params: URLSearchParams | null }) {
           {NAV.map(({ key, href, label }) => {
             const isActive = active === key;
             return (
-              <li key={key}>
+              // "Creators" moves to the footer/mobile menu on mid-size screens to make room.
+              <li key={key} className={key === 'creators' ? 'hidden xl:block' : undefined}>
                 <Link
                   href={href}
                   aria-current={isActive ? 'page' : undefined}

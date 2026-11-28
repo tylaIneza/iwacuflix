@@ -6,17 +6,31 @@ function toApi(row: Record<string, unknown> | null) {
   return { _id: String(id), ...rest, views: Number((rest.views as number) ?? 0) };
 }
 
+// 'agasobanuye' | 'original' | null (not set). Anything else → null.
+function normalizeVersion(v: unknown): 'agasobanuye' | 'original' | null {
+  return v === 'agasobanuye' || v === 'original' ? v : null;
+}
+// Translator only makes sense for Agasobanuye titles.
+function normalizeTranslator(version: unknown, t: unknown): string | null {
+  if (normalizeVersion(version) !== 'agasobanuye') return null;
+  return typeof t === 'string' && t.trim() ? t.trim().slice(0, 100) : null;
+}
+
 export const Content = {
-  async findAll(filter: { isPublished?: boolean; type?: string; category?: string; search?: string; limit?: number } = {}) {
+  async findAll(filter: { isPublished?: boolean; type?: string; category?: string; search?: string; limit?: number; version?: string } = {}) {
     const where: Record<string, unknown> = {};
     if (filter.isPublished !== undefined) where.isPublished = filter.isPublished;
     if (filter.type)     where.type     = filter.type;
     if (filter.category) where.category = { contains: filter.category };
+    // version: 'agasobanuye' | 'original' | 'unset' (not classified yet)
+    if (filter.version === 'agasobanuye' || filter.version === 'original') where.version = filter.version;
+    else if (filter.version === 'unset') where.version = null;
     if (filter.search) {
       where.OR = [
         { title:       { contains: filter.search } },
         { description: { contains: filter.search } },
         { category:    { contains: filter.search } },
+        { translator:  { contains: filter.search } },
       ];
     }
     // Optional cap — omitted means "all rows" (original behaviour).
@@ -42,6 +56,8 @@ export const Content = {
         season:      (data.season as number) ?? null,
         episode:     (data.episode as number) ?? null,
         isPublished: !!(data.isPublished),
+        version:     normalizeVersion(data.version),
+        translator:  normalizeTranslator(data.version, data.translator),
       },
     });
     return toApi(row as unknown as Record<string, unknown>);
@@ -54,6 +70,12 @@ export const Content = {
       if (data[key] !== undefined) {
         updateData[key] = key === 'isPublished' ? !!(data[key]) : (data[key] ?? null);
       }
+    }
+    if (data.version !== undefined) {
+      updateData.version    = normalizeVersion(data.version);
+      updateData.translator = normalizeTranslator(data.version, data.translator);
+    } else if (data.translator !== undefined) {
+      updateData.translator = typeof data.translator === 'string' && data.translator.trim() ? data.translator.trim().slice(0, 100) : null;
     }
     if (!Object.keys(updateData).length) return this.findById(id);
     const row = await prisma.content.update({ where: { id: parseInt(id) }, data: updateData });
@@ -92,6 +114,18 @@ export const Content = {
       take:    limit,
     });
     return rows.map(toApi);
+  },
+
+  /** Set Agasobanuye / Original for many titles at once. Returns how many changed. */
+  async setVersionMany(ids: string[], version: unknown, translator?: unknown) {
+    const numeric = ids.map((x) => parseInt(x)).filter((n) => Number.isInteger(n) && n > 0);
+    if (!numeric.length) return 0;
+    const data: Record<string, unknown> = { version: normalizeVersion(version) };
+    // Only overwrite translator names when one is given (or when leaving Agasobanuye).
+    if (data.version !== 'agasobanuye') data.translator = null;
+    else if (typeof translator === 'string' && translator.trim()) data.translator = translator.trim().slice(0, 100);
+    const res = await prisma.content.updateMany({ where: { id: { in: numeric } }, data });
+    return res.count;
   },
 
   async count(filter: { isPublished?: boolean; type?: string } = {}) {

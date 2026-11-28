@@ -33,6 +33,10 @@ model Content {
   episode     Int?         @db.SmallInt
   isPublished Boolean      @default(false)
   views       Int          @default(0) @db.UnsignedInt
+  /// Agasobanuye (translated/narrated in Kinyarwanda) or Original. NULL = not set yet.
+  version     ContentVersion?
+  /// Translator / narrator name for Agasobanuye titles (e.g. "Rocky").
+  translator  String?      @db.VarChar(100)
   createdAt   DateTime     @default(now()) @db.Timestamp(0)
   updatedAt   DateTime     @updatedAt @db.Timestamp(0)
   watchEvents WatchEvent[]
@@ -41,7 +45,13 @@ model Content {
   @@index([type])
   @@index([category])
   @@index([views])
+  @@index([version])
   @@map("content")
+}
+
+enum ContentVersion {
+  original
+  agasobanuye
 }
 
 enum ContentType {

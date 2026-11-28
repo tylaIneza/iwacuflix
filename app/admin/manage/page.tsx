@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { adminFetchContent, adminTogglePublish, adminDeleteContent, adminUpdateContent, adminUploadThumbnail } from '@/lib/api';
+import { adminFetchContent, adminTogglePublish, adminDeleteContent, adminUpdateContent, adminUploadThumbnail, adminSetVersion, ContentVersion } from '@/lib/api';
+import { suggestTranslator } from '@/lib/versionHints';
 import { prepareThumbnail } from '@/lib/imageTools';
 import ThumbnailPreview, { UploadInfo } from '@/components/admin/ThumbnailPreview';
 import { Content } from '@/components/ContentCard';
@@ -21,6 +22,32 @@ export default function ManagePage() {
   const [delId,     setDelId]     = useState<string | null>(null);
   const [saving,    setSaving]    = useState(false);
   const [thumbBusy, setThumbBusy] = useState(false);
+  // Agasobanuye / Worldwide sorting
+  const [versionFilter, setVersionFilter] = useState<'' | 'agasobanuye' | 'original' | 'unset' | 'suggested'>('');
+  const [selected,      setSelected]      = useState<Set<string>>(new Set());
+  const [bulkTranslator, setBulkTranslator] = useState('');
+  const [bulkBusy,      setBulkBusy]      = useState(false);
+
+  const applyVersion = async (ids: string[], version: ContentVersion, translator?: string) => {
+    if (!ids.length) return;
+    setBulkBusy(true);
+    try {
+      const { updated } = await adminSetVersion(ids, version, translator?.trim() || undefined);
+      const t = translator?.trim();
+      setItems((prev) => prev.map((c) => ids.includes(c._id)
+        ? { ...c, version, translator: version === 'agasobanuye' ? (t || c.translator || null) : null }
+        : c));
+      setSelected(new Set());
+      showToast(`${updated} title${updated !== 1 ? 's' : ''} → ${version === 'agasobanuye' ? 'Agasobanuye' : version === 'original' ? 'Worldwide' : 'not set'}`);
+    } catch {
+      showToast('Could not update titles', false);
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+  const toggleSelect = (id: string) => setSelected((prev) => {
+    const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next;
+  });
   const [thumbInfo, setThumbInfo] = useState<UploadInfo | null>(null);
 
   // Replace an existing title's artwork (resized in the browser first).
@@ -95,6 +122,8 @@ export default function ManagePage() {
         season:      editItem.season,
         episode:     editItem.episode,
         isPublished: editItem.isPublished,
+        version:     editItem.version ?? null,
+        translator:  editItem.version === 'agasobanuye' ? (editItem.translator ?? '') : null,
       });
       setItems((prev) => prev.map((c) => (c._id === editItem._id ? updated : c)));
       showToast('Saved!');
@@ -108,8 +137,21 @@ export default function ManagePage() {
 
   const filtered = items.filter((c) => {
     const q = search.toLowerCase();
-    return !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
+    const textOk = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)
+      || (c.translator ?? '').toLowerCase().includes(q);
+    const v = c.version ?? null;
+    const versionOk =
+      versionFilter === '' ? true :
+      versionFilter === 'unset' ? v === null :
+      versionFilter === 'suggested' ? v === null && !!suggestTranslator(c.title) :
+      v === versionFilter;
+    return textOk && versionOk;
   });
+  const suggestedCount = items.filter((c) => !c.version && suggestTranslator(c.title)).length;
+  const unsetCount     = items.filter((c) => !c.version).length;
+  const translators    = Array.from(new Set(items.map((c) => c.translator).filter((t): t is string => !!t))).sort();
+  const allShownSelected = filtered.length > 0 && filtered.every((c) => selected.has(c._id));
+  const toggleAllShown = () => setSelected(allShownSelected ? new Set() : new Set(filtered.map((c) => c._id)));
 
   return (
     <div className="p-6 md:p-10">
@@ -145,6 +187,17 @@ export default function ManagePage() {
           <option value="movie">Movies</option>
           <option value="series">Series</option>
         </select>
+        <select
+          value={versionFilter} onChange={(e) => { setVersionFilter(e.target.value as typeof versionFilter); setSelected(new Set()); }}
+          className="bg-[#151922] border border-white/[0.08] text-[#A8ADB7] text-sm rounded-lg px-3 py-2 outline-none"
+          aria-label="Filter by version"
+        >
+          <option value="">All versions</option>
+          <option value="agasobanuye">Agasobanuye</option>
+          <option value="original">Worldwide</option>
+          <option value="unset">Not set ({unsetCount})</option>
+          <option value="suggested">Suggested Agasobanuye ({suggestedCount})</option>
+        </select>
         <button
           onClick={load}
           className="px-4 py-2 border border-white/[0.08] rounded-lg text-[#A8ADB7] hover:text-white text-sm transition-colors"
@@ -152,6 +205,32 @@ export default function ManagePage() {
           Refresh
         </button>
       </div>
+
+      {/* Bulk: mark selected titles */}
+      {selected.size > 0 && (
+        <div className="sticky top-2 z-30 mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-[#151922] ring-1 ring-[#F5AE19]/40 px-4 py-3 shadow-xl">
+          <span className="text-white text-sm font-semibold mr-1">{selected.size} selected</span>
+          <input
+            list="translator-options" value={bulkTranslator} onChange={(e) => setBulkTranslator(e.target.value)}
+            placeholder="Translator (optional)" maxLength={100}
+            className="bg-[#11151C] border border-white/10 text-white text-sm rounded-lg px-3 py-1.5 outline-none focus:border-[#F5AE19] w-44 placeholder-[#5d636e]"
+          />
+          <button disabled={bulkBusy} onClick={() => applyVersion([...selected], 'agasobanuye', bulkTranslator)}
+            className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#F5AE19] hover:bg-[#D99A13] text-[#080A0E] disabled:opacity-50">
+            Mark Agasobanuye
+          </button>
+          <button disabled={bulkBusy} onClick={() => applyVersion([...selected], 'original')}
+            className="px-3 py-1.5 rounded-lg text-sm font-semibold border border-white/15 text-white hover:bg-white/5 disabled:opacity-50">
+            Mark Worldwide
+          </button>
+          <button disabled={bulkBusy} onClick={() => applyVersion([...selected], null)}
+            className="px-3 py-1.5 rounded-lg text-sm text-[#A8ADB7] hover:text-white disabled:opacity-50">
+            Clear
+          </button>
+          <button onClick={() => setSelected(new Set())} className="ml-auto text-xs text-[#7d838f] hover:text-white">Unselect all</button>
+        </div>
+      )}
+      <datalist id="translator-options">{translators.map((t) => <option key={t} value={t} />)}</datalist>
 
       {/* Content list */}
       {loading ? (
@@ -167,7 +246,9 @@ export default function ManagePage() {
           {/* Mobile: stacked cards */}
           <div className="md:hidden space-y-3">
             {filtered.map((c) => (
-              <div key={c._id} className="border border-white/[0.08] rounded-xl p-3 flex gap-3">
+              <div key={c._id} className={`border rounded-xl p-3 flex gap-3 ${selected.has(c._id) ? 'border-[#F5AE19]/50 bg-[#F5AE19]/[0.04]' : 'border-white/[0.08]'}`}>
+                <input type="checkbox" checked={selected.has(c._id)} onChange={() => toggleSelect(c._id)}
+                  aria-label={`Select ${c.title}`} className="mt-1 accent-[#F5AE19] flex-shrink-0" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={c.thumbnail} alt="" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
@@ -179,6 +260,7 @@ export default function ManagePage() {
                     {c.type} · {c.category}
                     {c.type === 'series' && c.season && c.episode ? ` · S${c.season}E${c.episode}` : ''}
                   </p>
+                  <VersionCell c={c} onAccept={(t) => applyVersion([c._id], 'agasobanuye', t)} busy={bulkBusy} />
                   <div className="flex items-center justify-between mt-2">
                     <span className={`text-[11px] px-2 py-1 rounded-full font-semibold ${
                       c.isPublished ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-400'
@@ -217,18 +299,25 @@ export default function ManagePage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/[0.08] text-[#7d838f] text-xs uppercase tracking-wide">
+                <th className="text-left pl-4 py-3 w-8">
+                  <input type="checkbox" checked={allShownSelected} onChange={toggleAllShown} aria-label="Select all shown" className="accent-[#F5AE19]" />
+                </th>
                 <th className="text-left px-4 py-3 w-8">#</th>
                 <th className="text-left px-4 py-3">Title</th>
                 <th className="text-left px-4 py-3 hidden lg:table-cell">Type</th>
                 <th className="text-left px-4 py-3 hidden lg:table-cell">Category</th>
                 <th className="text-left px-4 py-3 hidden md:table-cell">Episode</th>
+                <th className="text-left px-4 py-3">Version</th>
                 <th className="text-left px-4 py-3">Status</th>
                 <th className="text-right px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((c, i) => (
-                <tr key={c._id} className="border-b border-white/[0.05] hover:bg-white/[0.02] transition-colors">
+                <tr key={c._id} className={`border-b border-white/[0.05] transition-colors ${selected.has(c._id) ? 'bg-[#F5AE19]/[0.05]' : 'hover:bg-white/[0.02]'}`}>
+                  <td className="pl-4 py-3">
+                    <input type="checkbox" checked={selected.has(c._id)} onChange={() => toggleSelect(c._id)} aria-label={`Select ${c.title}`} className="accent-[#F5AE19]" />
+                  </td>
                   <td className="px-4 py-3 text-[#5d636e]">{i + 1}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -244,6 +333,9 @@ export default function ManagePage() {
                   <td className="px-4 py-3 text-[#A8ADB7] hidden lg:table-cell">{c.category}</td>
                   <td className="px-4 py-3 text-[#7d838f] hidden md:table-cell text-xs">
                     {c.type === 'series' && c.season && c.episode ? `S${c.season}E${c.episode}` : '—'}
+                  </td>
+                  <td className="px-4 py-3">
+                    <VersionCell c={c} onAccept={(t) => applyVersion([c._id], 'agasobanuye', t)} busy={bulkBusy} />
                   </td>
                   <td className="px-4 py-3">
                     <span className={`text-[11px] px-2 py-1 rounded-full font-semibold ${
@@ -336,6 +428,32 @@ export default function ManagePage() {
               </div>
             ))}
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[#7d838f] text-xs uppercase tracking-wide block mb-1">Version</label>
+                <select
+                  value={editItem.version ?? ''}
+                  onChange={(e) => setEditItem({ ...editItem, version: (e.target.value || null) as ContentVersion })}
+                  className="w-full bg-[#11151C] border border-white/10 text-white rounded-lg px-3 py-2 text-sm outline-none"
+                >
+                  <option value="">Not set</option>
+                  <option value="agasobanuye">Agasobanuye (Kinyarwanda)</option>
+                  <option value="original">Worldwide (original language)</option>
+                </select>
+              </div>
+              {editItem.version === 'agasobanuye' && (
+                <div>
+                  <label className="text-[#7d838f] text-xs uppercase tracking-wide block mb-1">Translator</label>
+                  <input
+                    list="translator-options" value={editItem.translator ?? ''} maxLength={100}
+                    onChange={(e) => setEditItem({ ...editItem, translator: e.target.value })}
+                    placeholder={suggestTranslator(editItem.title) ?? 'e.g. Rocky'}
+                    className="w-full bg-[#11151C] border border-white/10 text-white rounded-lg px-3 py-2 text-sm outline-none focus:border-[#F5AE19]"
+                  />
+                </div>
+              )}
+            </div>
+
             <div>
               <label className="text-[#7d838f] text-xs uppercase tracking-wide block mb-1">Description</label>
               <textarea
@@ -410,6 +528,35 @@ export default function ManagePage() {
         </Modal>
       )}
     </div>
+  );
+}
+
+/** Version badge for a row, with a one-click "Accept" for suggested Agasobanuye titles. */
+function VersionCell({ c, onAccept, busy }: { c: Content; onAccept: (translator: string) => void; busy: boolean }) {
+  if (c.version === 'agasobanuye') {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#F5AE19] bg-[#F5AE19]/10 ring-1 ring-[#F5AE19]/30 rounded px-2 py-0.5 whitespace-nowrap">
+        Agasobanuye{c.translator ? <span className="normal-case font-semibold text-[#F5AE19]/80">· {c.translator}</span> : null}
+      </span>
+    );
+  }
+  if (c.version === 'original') {
+    return <span className="text-[11px] font-semibold text-[#A8ADB7] bg-white/5 ring-1 ring-white/10 rounded px-2 py-0.5">Worldwide</span>;
+  }
+  const guess = suggestTranslator(c.title);
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[11px] text-[#5d636e] whitespace-nowrap">
+      Not set
+      {guess && (
+        <button
+          type="button" disabled={busy} onClick={() => onAccept(guess)}
+          title={`Mark as Agasobanuye, translator ${guess}`}
+          className="text-[#F5AE19] hover:underline disabled:opacity-50"
+        >
+          · Agasobanuye by {guess}? Accept
+        </button>
+      )}
+    </span>
   );
 }
 

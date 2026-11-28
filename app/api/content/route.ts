@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
       ...(searchParams.get('category') && { category: searchParams.get('category')! }),
       ...(searchParams.get('search')   && { search:   searchParams.get('search')!   }),
       ...(Number.isInteger(limit) && limit > 0 && { limit }),
+      ...(searchParams.get('version') && { version: searchParams.get('version')! }),
     });
     return NextResponse.json(items);
   } catch (err) {

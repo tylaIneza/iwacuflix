@@ -169,3 +169,8 @@ export const adminFetchSettings = (): Promise<SiteSettingsResponse> =>
 
 export const adminUpdateSettings = (data: SiteSettings): Promise<{ settings: SiteSettings }> =>
   api.put('/api/admin/settings', data).then((r) => r.data);
+
+// ── Admin: Agasobanuye / Original (bulk) ─────────────────────
+export type ContentVersion = 'agasobanuye' | 'original' | null;
+export const adminSetVersion = (ids: string[], version: ContentVersion, translator?: string): Promise<{ updated: number }> =>
+  api.put('/api/admin/content/version', { ids, version, translator }).then((r) => r.data);
