@@ -116,6 +116,15 @@ export const Content = {
     return rows.map(toApi);
   },
 
+  /** archive.org identifiers already imported (from their download URLs). */
+  async archiveVideoUrls(): Promise<string[]> {
+    const rows = await prisma.content.findMany({
+      where: { videoUrl: { startsWith: 'https://archive.org/download/' } },
+      select: { videoUrl: true },
+    });
+    return rows.map((r) => r.videoUrl);
+  },
+
   /** Set Agasobanuye / Original for many titles at once. Returns how many changed. */
   async setVersionMany(ids: string[], version: unknown, translator?: unknown) {
     const numeric = ids.map((x) => parseInt(x)).filter((n) => Number.isInteger(n) && n > 0);

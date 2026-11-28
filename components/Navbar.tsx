@@ -191,11 +191,11 @@ function NavbarView({ params }: { params: URLSearchParams | null }) {
             target="_blank"
             rel="noopener noreferrer"
             title="Join our WhatsApp group — get notified of new movies"
-            className="hidden md:flex items-center gap-2 h-10 px-3 xl:px-4 rounded-full text-white text-sm font-semibold bg-[#25D366]/15 ring-1 ring-[#25D366]/40 hover:bg-[#25D366]/25 transition-colors focus-ring"
+            className="hidden md:flex items-center gap-2 h-10 px-3 2xl:px-4 rounded-full text-white text-sm font-semibold bg-[#25D366]/15 ring-1 ring-[#25D366]/40 hover:bg-[#25D366]/25 transition-colors focus-ring"
           >
             <FaWhatsapp size={17} className="text-[#25D366]" aria-hidden="true" />
-            <span className="hidden xl:inline">Join Group</span>
-            <span className="sr-only xl:hidden">Join our WhatsApp group</span>
+            <span className="hidden 2xl:inline whitespace-nowrap">Join Group</span>
+            <span className="sr-only 2xl:hidden">Join our WhatsApp group</span>
           </a>
 
           <Link
